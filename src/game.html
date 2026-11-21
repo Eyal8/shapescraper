@@ -1238,6 +1238,7 @@ window.Ads = (function () {
   const RANGE = 7;         // how far moving blocks travel
   const PERFECT = 0.14;    // snap tolerance
   const MIN_SCORE_TO_CONTINUE = 10;
+  const MIN_SCORE_FOR_NEW_BEST = 10;
   // Best Endless score in the previous shape that unlocks each shape; it rises as you go. Any shape or mode can also be unlocked with a rewarded ad.
   // Each mode has its own targets: Endless shapes unlock from Endless scores, Time Attack shapes from Time Attack scores.
   const UNLOCK = {
@@ -1864,8 +1865,13 @@ window.Ads = (function () {
     el.textContent = 'Best ' + runBest;
     el.hidden = state !== 'playing' || bestBeaten || runBest <= 0 || !!tut;
   }
+  // The first positive score sets a baseline; only later records of 10+ get a label.
+  // Keep this presentation rule separate from saving every improved score.
+  function shouldShowNewBest() {
+    return runBest > 0 && score >= MIN_SCORE_FOR_NEW_BEST && score > runBest;
+  }
   function checkBest(unlockedNow) {
-    if (tut || (tutorialRun && tutorialRun.practice) || trialRun || mode === 'daily' || bestBeaten || score <= runBest) return;
+    if (tut || (tutorialRun && tutorialRun.practice) || trialRun || mode === 'daily' || bestBeaten || !shouldShowNewBest()) return;
     bestBeaten = true;
     renderBest();
     if (unlockedNow || Date.now() < popupPriorityUntil) {
@@ -2718,7 +2724,7 @@ window.Ads = (function () {
       $('overMode').textContent = mode === 'time' && reason === 'time' ? "Time's up · " + SHAPE_NAMES[runShape] : modeLabel();
       $('finalScore').textContent = score;
       $('finalBest').textContent = best;
-      $('newBest').hidden = !(isNew && score > 0);
+      $('newBest').hidden = !(isNew && shouldShowNewBest());
       const og = $('overGoal'), rec = mode === 'daily' ? dayRec(runDate) : null;
       $('celebrate').hidden = !dailyJustDone;
       const daily = mode === 'daily';

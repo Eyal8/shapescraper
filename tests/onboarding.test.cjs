@@ -174,7 +174,9 @@ test('polish: quick failures clear in-play milestone particles at final results;
       __ts.start('endless', 'square');
       for (let i = 0; i < n; i++) { __ts.setOff(0); __ts.place(); }
     }, score);
-    assert.ok(await page.evaluate(() => __ts.particles) > 0, 'existing in-play milestone celebrates');
+    const particles = await page.evaluate(() => __ts.particles);
+    if (score < 10) assert.equal(particles, 0, 'records below 10 do not celebrate');
+    else assert.ok(particles > 0, 'existing in-play milestone celebrates');
     await drop(page, 6.9);
     await page.clock.runFor(650);
     if (score >= 10) await page.locator('#offerNo').dispatchEvent('click');
