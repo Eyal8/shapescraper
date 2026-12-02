@@ -136,8 +136,19 @@ Or push this folder to a private GitHub repo and use the cloud builds (no Mac ne
 The launch kit doc lists the secrets each one needs. Release workflows accept an explicit unused build number. The combined **iPhone + Apple Watch production update 1.2.1 (52)** was submitted to Apple on November 25, 2026 and is **Waiting for Review**, with manual release retained. Its signed package, verification and submission proof are in [`artifacts/production-watch-2026-11-25/`](artifacts/production-watch-2026-11-25/README.md). The separate test-ad beta **1.2.1 (51)** remains in [`artifacts/testflight-watch-2026-11-24/`](artifacts/testflight-watch-2026-11-24/build-manifest.json).
 
 ## Regenerate art and screenshots
-`python3 design/render.py` (icon, splash, feature graphic) then `npx @capacitor/assets generate`;
+`python3 design/render.py` (icon and splash) then `npx @capacitor/assets generate`;
 `python3 design/screens.py` (store screenshots, needs `npm run build` first).
+
+The Google Play feature graphic is `store/android/feature-graphic.png` (1024×500, RGB PNG, no alpha).
+On December 2, 2026, the owner selected the peach/coral design with the main square tower,
+small green cylinder and gold star. The approved full-resolution source is
+`design/feature-graphic-green-source.png` (built-in image generation; final edit: recolor only
+the small cylinder from mint through emerald to deep teal, preserving the selected layout and text).
+On macOS, re-export with `sips -c 866 1774 design/feature-graphic-green-source.png --out /private/tmp/shapescraper-feature-cropped.png`
+then `sips -z 500 1024 /private/tmp/shapescraper-feature-cropped.png --out store/android/feature-graphic.png`.
+The center 888×500 crop was checked at 832×468 to match the owner's 16:9 web search card;
+all three text lines remain inside the crop. This is a local preview check; the store listing was not updated.
+The art renderer intentionally leaves this approved feature graphic untouched.
 
 ## Ads
 Shapescraper's real AdMob IDs are in place (`src/game.html` → `CONFIG`, the Android manifest and the iOS Info.plist).
