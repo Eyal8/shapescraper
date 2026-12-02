@@ -159,7 +159,15 @@ and sent for review as the only pending change ("Change Feature graphic"). The o
 confirmed the first green-cylinder graphic was live. The owner then authorized the revised
 tower positions, upload and publication in the same chat. Revised export SHA-256:
 `a585d4eef0bc8b16119680bd98a6bee29eccb1e3a7378107fc6f0e0805d2cb16`.
-The revised export is prepared locally; its new Play submission/publication status is pending.
+The revised export was uploaded to the same default en-US listing, labeled as AI-generated/edited,
+and sent for review as the only pending change. Google approved it; the owner-authorized
+**Publish 1 change → Publish changes** action completed on December 2, 2026.
+Submission **11** is confirmed **Published** in [Play Console submission activity](https://play.google.com/console/u/0/developers/7033422243844267908/app/4973948027811776225/publishing/submission-activity/11/details).
+The live [Google Play web search card](https://play.google.com/store/search?q=shapescraper&c=apps)
+was visually verified after publication: the revised tower positions are visible and the full
+star and all text have clearance from the crop edges. Managed publishing remains on;
+no binary, other listing assets, countries, or declarations were changed (apart from the
+new image's AI asset label). Source checkpoint: `ab034b5`.
 The source branch is `codex/feature-graphic-green-20261202` (local only, not pushed).
 
 ## Ads
