@@ -275,11 +275,15 @@ test('native show rejection without an event resolves promptly without a reward'
   assert.equal(await s.ads.showRewarded(), false);
 });
 
-for (const status of ['NOT_REQUIRED', 'OBTAINED', 'UNKNOWN']) test(`${status}: form availability alone never presents a dialog`, async () => {
-  const s = setup({ requestConsentInfo: () => info(status !== 'UNKNOWN', { status, isConsentFormAvailable: true }) });
+for (const status of ['NOT_REQUIRED', 'OBTAINED', 'UNKNOWN']) test(`${status}: outside REQUIRED, Android skips the form and iOS only asks UMP to present if required`, async () => {
+  const answer = () => info(status !== 'UNKNOWN', { status, isConsentFormAvailable: true });
+  const android = setup({ requestConsentInfo: answer }, 'android');
+  await android.ads.startup(); await flush();
+  assert.ok(!android.calls.includes('showConsentForm'));
+  const s = setup({ requestConsentInfo: answer, showConsentForm: answer });
   await s.ads.startup();
   await flush();
-  assert.ok(!s.calls.includes('showConsentForm'));
+  assert.equal(s.calls.filter(c => c === 'showConsentForm').length, 1);
   assert.equal(s.ads.isOpen(), false);
   assert.equal(s.calls.includes('initialize'), status !== 'UNKNOWN');
 });
@@ -309,21 +313,29 @@ for (const platform of ['ios', 'android']) test(`${platform}: interstitial show 
   assert.equal(finished, true, 'replay releases after failed show without waiting for the 120-second watchdog');
 });
 
-test('iOS ATT fallback follows UMP, asks only while undetermined and is shared across privacy refreshes', async () => {
-  for (const status of ['notDetermined', 'authorized', 'denied', 'restricted']) {
-    const s = setup({ trackingAuthorizationStatus: async () => ({ status }) }, 'ios', false);
+test('the app never requests ATT itself: a refusal or unanswered status is left to the UMP form flow', async () => {
+  for (const platform of ['ios', 'android']) for (const status of ['notDetermined', 'authorized', 'denied', 'restricted']) {
+    const s = setup({ trackingAuthorizationStatus: async () => ({ status }) }, platform, false);
     await s.ads.startup(); await flush();
     await s.ads.showPrivacyOptions(); await flush();
-    const requests = s.calls.filter(c => c === 'requestTrackingAuthorization');
-    assert.equal(requests.length, status === 'notDetermined' ? 1 : 0, status);
-    if (requests.length) assert.ok(s.calls.indexOf('requestConsentInfo') < s.calls.indexOf('requestTrackingAuthorization'));
+    assert.ok(!s.calls.includes('requestTrackingAuthorization'), platform + ' ' + status);
   }
 });
-test('known minors and Android never receive the iOS ATT fallback', async () => {
-  for (const platform of ['ios', 'android']) {
-    const s = setup({ trackingAuthorizationStatus: async () => ({ status: 'notDetermined' }) }, platform, false);
-    if (platform === 'ios') s.window.AgeAssurance.trackingAllowed = () => false;
+test('iOS runs the UMP load-and-present call outside REQUIRED; Android and known minors do not', async () => {
+  for (const [platform, allowed, expected] of [['ios', true, 1], ['android', true, 0], ['ios', false, 0]]) {
+    const s = setup({ requestConsentInfo: () => info(true, { isConsentFormAvailable: true }),
+      showConsentForm: () => info(true) }, platform, false);
+    s.window.AgeAssurance.trackingAllowed = () => allowed;
     await s.ads.startup(); await flush();
-    assert.ok(!s.calls.includes('requestTrackingAuthorization'));
+    assert.equal(s.calls.filter(c => c === 'showConsentForm').length, expected, platform + ' ' + allowed);
+    assert.equal(s.calls.filter(c => c === 'requestConsentInfo').length, 1, 'an unchanged status needs no second refresh');
+    assert.ok(s.calls.includes('initialize'));
   }
+});
+test('a failed optional iOS form call keeps the valid consent answer', async () => {
+  const s = setup({ requestConsentInfo: () => info(true, { isConsentFormAvailable: true }),
+    showConsentForm: () => { throw Error('no form'); } }, 'ios', false);
+  await s.ads.startup(); await flush();
+  assert.ok(s.calls.includes('initialize'));
+  assert.equal(s.ads.consentError(), '');
 });

@@ -6,7 +6,7 @@ const { resolve } = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 let browser;
 const errors = [];
-before(async () => { browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); });
+before(async () => { browser = await chromium.launch({ executablePath: process.env.QA_BROWSER_EXECUTABLE, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }); });
 after(async () => { await browser?.close(); assert.deepEqual(errors, [], 'no uncaught errors or promise rejections'); });
 async function fixture(seed = {}, options = {}) {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 }, ...options });

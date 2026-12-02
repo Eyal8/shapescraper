@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       version_code:
-        description: 'Unused Play version code (blank uses workflow run number)'
+        description: 'Unused Play version code (verify before uploading)'
         type: string
-        default: ''
+        default: '65'
       analytics_qa:
         description: 'Enable UMP-controlled Analytics with test ads, without private QA controls'
         type: boolean
@@ -33,7 +33,7 @@ jobs:
         env:
           REAL_ADS: ${{ inputs.real_ads }}
           ANALYTICS_QA: ${{ inputs.analytics_qa }}
-          VERSION_CODE: ${{ inputs.version_code || github.run_number }}
+          VERSION_CODE: ${{ inputs.version_code || '64' }}
         run: |
           [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]] || exit 1
           if [[ "$REAL_ADS" == true && "$ANALYTICS_QA" == true ]]; then
@@ -61,7 +61,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          VERSION_CODE: ${{ inputs.version_code || github.run_number }}
+          VERSION_CODE: ${{ inputs.version_code || '64' }}
         run: chmod +x android/gradlew && cd android && ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
         with:

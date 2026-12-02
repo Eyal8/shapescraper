@@ -1,10 +1,18 @@
-name: iOS release (TestFlight)
+name: iOS release preparation (optional TestFlight)
 
-# Run from the Actions tab. Builds on a cloud Mac, signs automatically with your
-# App Store Connect API key, and uploads to TestFlight. No Mac needed.
+# Manual preparation defaults to an unsigned archive without Apple account access.
+# TestFlight upload requires an explicit input and separate owner authorization.
 on:
   workflow_dispatch:
     inputs:
+      build_number:
+        description: 'Unused iOS build number (verify before uploading)'
+        type: string
+        default: '69'
+      upload_testflight:
+        description: 'Sign and upload to TestFlight (requires owner approval)'
+        type: boolean
+        default: false
       real_ads:
         description: 'Show real ads (only for the public store release; test builds use Google test ads)'
         type: boolean
@@ -14,6 +22,7 @@ jobs:
   testflight:
     runs-on: macos-latest
     env:
+      BUILD_NUMBER: ${{ inputs.build_number || '69' }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -25,42 +34,49 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate build number
+        run: '[[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]'
       - run: npm ci
       - run: ADS_TEST=${{ inputs.real_ads && 'false' || 'true' }} npm run build && npx cap sync ios
       - name: Install API key
+        if: ${{ inputs.upload_testflight }}
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey.p8"
-      - name: Remove stale cloud-build signing certificates
-        env:
-          ASC_KEY_PATH: ${{ runner.temp }}/keys/AuthKey.p8
-        run: |
-          python3 -m pip install --quiet --break-system-packages pyjwt cryptography || python3 -m pip install --quiet pyjwt cryptography
-          python3 scripts/clean-dev-certs.py || echo "::warning::certificate cleanup failed; continuing"
       - name: Archive
         run: |
           set -o pipefail
+          signing_args=(CODE_SIGNING_ALLOWED=NO)
+          if [[ "${{ inputs.upload_testflight }}" == true ]]; then
+            signing_args=(-allowProvisioningUpdates
+              -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8"
+              -authenticationKeyID "$ASC_KEY_ID"
+              -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+              DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic)
+          fi
           xcodebuild archive \
             -project ios/App/App.xcodeproj -scheme App -configuration Release \
             OTHER_LDFLAGS='$(inherited) -ObjC' \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} 2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*signing|BUILD|ARCHIVE" || true
+            "${signing_args[@]}" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" 2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|warning: .*signing|BUILD|ARCHIVE" || true
           if ! grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"; then
             # Surface the real errors as annotations (readable without downloading logs).
             grep -E "error:|The following build commands failed|xcodebuild: error" "$RUNNER_TEMP/archive.log" | sort -u | head -20 | while IFS= read -r line; do echo "::error::$line"; done
             tail -n 40 "$RUNNER_TEMP/archive.log"
             exit 1
           fi
+      - name: Verify embedded Apple Watch application
+        run: |
+          signing_check=()
+          if [[ "${{ inputs.upload_testflight }}" == true ]]; then signing_check=(--signed); fi
+          python3 scripts/verify-ios-watch-archive.py "$RUNNER_TEMP/App.xcarchive" \
+            --build "$BUILD_NUMBER" --ads "${{ inputs.real_ads && 'real' || 'test' }}" "${signing_check[@]}"
       - name: Upload to TestFlight
+        if: ${{ inputs.upload_testflight }}
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -70,6 +86,7 @@ jobs:
             <key>destination</key><string>upload</string>
             <key>teamID</key><string>${APPLE_TEAM_ID}</string>
             <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
           xcodebuild -exportArchive \
@@ -80,3 +97,8 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.upload_testflight }}
+        with:
+          name: shapescraper-ios-archive
+          path: ${{ runner.temp }}/App.xcarchive

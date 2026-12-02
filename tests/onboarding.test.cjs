@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const url = pathToFileURL(resolve('www/index.html')).href;
+const url = process.env.QA_BASE_URL || pathToFileURL(resolve('www/index.html')).href;
 let browser;
 const errors = [];
 before(async () => {
@@ -34,14 +34,22 @@ async function fixture(seed = {}, options = {}, shots = true, native = null, clo
     });
     const pending = {};
     const listeners = {};
-    window.__resolveNative = (key, value) => pending[key](value);
-    const info = { status: 'REQUIRED', canRequestAds: false, isConsentFormAvailable: true, privacyOptionsRequirementStatus: 'REQUIRED' };
+    let infoResolved = !config.infoPending;
+    window.__resolveNative = (key, value) => {
+      if (key === 'info' || key === 'form') {
+        Object.assign(info, value, key === 'form' ? { status: 'OBTAINED' } : {});
+        infoResolved = true;
+      }
+      pending[key](value);
+    };
+    const info = { status: 'REQUIRED', canRequestAds: false, isConsentFormAvailable: true, privacyOptionsRequirementStatus: 'REQUIRED', ...config.info };
     window.CapacitorCustomPlatform = { name: config.platform || 'ios' };
     window.Capacitor = {
       PluginHeaders: [
         { name: 'AdMob', methods: [...['requestConsentInfo', 'showConsentForm', 'showPrivacyOptionsForm', 'initialize', 'prepareRewardVideoAd', 'prepareInterstitial', 'showRewardVideoAd', 'removeListener'].map(name => ({ name, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }] },
         { name: 'NativePurchases', methods: ['addListener', 'getPurchases', 'getProducts'].map(name => ({ name, rtype: 'promise' })) },
-        { name: 'SplashScreen', methods: [{ name: 'hide', rtype: 'promise' }] }
+        { name: 'SplashScreen', methods: [{ name: 'hide', rtype: 'promise' }] },
+        { name: 'RegionalAge', methods: ['getRequirements', 'checkAnalyticsUpdate'].map(name => ({ name, rtype: 'promise' })) }
       ],
       nativeCallback: (plugin, method, options, callback) => {
         listeners[options.eventName] = callback;
@@ -49,6 +57,8 @@ async function fixture(seed = {}, options = {}, shots = true, native = null, clo
       },
       nativePromise: async (plugin, method, options) => {
         if (plugin === 'NativePurchases') return { purchases: config.purchases || [], products: [] };
+        // A non-applicable account: the real age gate runs and then leaves ads to UMP.
+        if (plugin === 'RegionalAge') return method === 'getRequirements' ? { status: 'notRequired' } : { allowed: true };
         if (method === 'removeListener') { delete listeners[options.eventName]; return; }
         window.__nativeCalls.push(plugin + '.' + method);
         if (method === 'hide') {
@@ -57,9 +67,13 @@ async function fixture(seed = {}, options = {}, shots = true, native = null, clo
         }
         if (method === 'requestConsentInfo') {
           if (config.offline) throw Error('offline');
-          return config.infoPending ? new Promise(r => { pending.info = r; }) : { ...info, ...config.info };
+          return !infoResolved ? new Promise(r => { pending.info = r; }) : { ...info };
         }
-        if (method === 'showConsentForm') return new Promise(r => { pending.form = r; });
+        if (method === 'showConsentForm') {
+          // Native load-and-present-if-required: only a REQUIRED answer presents (and is recorded).
+          if (info.status !== 'REQUIRED') { window.__nativeCalls.pop(); return { ...info }; }
+          return new Promise(r => { pending.form = r; });
+        }
         if (method === 'showPrivacyOptionsForm') return new Promise(r => { pending.privacy = r; });
         if (method === 'initialize' && config.initializePending) return new Promise(r => { pending.initialize = r; });
         if (method === 'prepareRewardVideoAd') {
@@ -75,7 +89,8 @@ async function fixture(seed = {}, options = {}, shots = true, native = null, clo
       }
     };
   }, native);
-  await page.goto(url + (shots ? '#shots' : ''));
+  // Navigation events can stall under the controlled clock; explicit game readiness follows.
+  await page.goto(url + (shots ? '#shots' : ''), { waitUntil: 'commit' });
   if (shots) await page.waitForFunction(() => window.__ts);
   if (shots && !native) await page.waitForFunction(() => !document.querySelector('.hud').inert);
   return { page, context };
@@ -420,9 +435,9 @@ for (const phase of ['slice', 'recovery', 'grown']) test(`first-time Skip during
   assert.equal(await page.locator('#coach').isHidden(), true);
   assert.equal(await page.locator('#popup').evaluate(e => e.classList.contains('show')), false);
   assert.equal(await page.locator('#skipBtn').isHidden(), true);
-  assert.equal(await page.locator('#menu').isHidden(), true);
+  await page.locator('#menu').waitFor({ state: 'hidden' }); // exit fade
   assert.equal(await page.locator('#tip b').textContent(), "You're playing for real!");
-  assert.equal(await page.locator('#tip span').textContent(), 'ENDLESS · SQUARE');
+  assert.equal(await page.locator('#tip span').textContent(), 'ENDLESS, SQUARE');
   assert.equal(await page.locator('#tip').evaluate(e => getComputedStyle(e).pointerEvents), 'none');
   assert.deepEqual(await storage(page), { ...before, ss_tut_done: '1', ss_help_reveal: '"armed"' });
   if (phase === 'slice') {
@@ -492,7 +507,7 @@ test('rapid mode changes retain the quarter-turn targets, actual selected shape 
   for (const m of changes) await page.evaluate(m => __ts.setMode(m), m);
   await page.waitForFunction(() => !__ts.rotating);
   assert.ok(Math.abs(await page.evaluate(() => __ts.angle) - Math.PI / 2) < 1e-6);
-  assert.equal(await page.evaluate(() => __ts.runShape), await page.locator('#dailyShape').textContent().then(s => s.split(' · ')[0].toLowerCase()));
+  assert.equal(await page.evaluate(() => __ts.runShape), await page.locator('#dailyShape').textContent().then(s => s.split(' (')[0].toLowerCase()));
   for (const m of ['endless', 'time', 'daily']) {
     await page.evaluate(m => __ts.setMode(m), m);
     await page.locator(`[data-page="${m}"] [data-play]`).click();
@@ -512,6 +527,7 @@ test('small-screen footer links have 44px targets, open separately, and never st
   for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 402, height: 874 }]) {
     await page.setViewportSize(size);
     await page.evaluate(() => document.fonts.ready);
+    await page.locator('#menu').evaluate(m => m.getAnimations().forEach(a => a.finish())); // measure after the entrance scale
     for (const link of await page.locator('.menu-footer a').all()) {
       const b = await link.boundingBox();
       assert.ok(b.height >= 44 && b.x >= 0 && b.y >= 0 && b.x + b.width <= size.width && b.y + b.height <= size.height);
@@ -524,7 +540,7 @@ test('small-screen footer links have 44px targets, open separately, and never st
       assert.equal(await page.evaluate(() => __ts.state), 'menu');
     }
   }
-  const link = page.getByRole('link', { name: 'Privacy', exact: true });
+  const link = page.getByRole('link', { name: 'Privacy policy', exact: true });
   await link.focus();
   const popupPromise = page.waitForEvent('popup');
   await page.keyboard.press('Enter');
@@ -582,7 +598,7 @@ for (const entry of ['complete', 'skip']) test(`${entry}: fresh progression unlo
   await lose(page);
   assert.equal(await page.locator('#tryNewBtn').textContent(), 'Play circle');
   assert.equal(await page.locator('#tryNewBtn').isVisible(), true);
-  assert.equal(await page.locator('#unlockNote').textContent(), 'Daily challenge unlocked · Time Attack unlocked');
+  assert.equal(await page.locator('#unlockNote').textContent(), 'Daily challenge unlocked\nTime Attack unlocked');
   assert.equal((await storage(page)).ss_help_reveal, '"pending"');
   await page.locator('#menuBtn').click();
   assert.equal(await circle.evaluate(e => e.classList.contains('locked')), false);
@@ -658,8 +674,8 @@ test('startup: late REQUIRED info preserves the live Continue offer until explic
   await context.close();
 });
 
-test('first-run rewarded Continue: score 20 waits for consent, initialization and loaded reward; no duplicate prompts', async () => {
-  const { page, context } = await firstRewardedContinue({ initializePending: true, loadPending: true });
+for (const platform of ['ios', 'android']) test(`first-run rewarded Continue: ${platform} score 20 waits for consent, initialization and loaded reward; no duplicate prompts`, async () => {
+  const { page, context } = await firstRewardedContinue({ platform, initializePending: true, loadPending: true });
   await page.evaluate(() => __resolveNative('form', { canRequestAds: true }));
   await page.waitForFunction(() => __nativeCalls.includes('AdMob.initialize'));
   assert.equal(await page.locator('#privacySetup').textContent(), 'Loading ad…');
@@ -690,7 +706,7 @@ test('first-run rewarded Continue: score 20 waits for consent, initialization an
   await page.clock.runFor(300);
   assert.equal(await page.evaluate(() => __ts.state), 'playing');
   for (const method of ['requestConsentInfo', 'showConsentForm', 'initialize']) {
-    assert.equal(await page.evaluate(m => __nativeCalls.filter(c => c === 'AdMob.' + m).length, method), 1);
+    assert.equal(await page.evaluate(m => __nativeCalls.filter(c => c === 'AdMob.' + m).length, method), method === 'requestConsentInfo' ? 2 : 1);
   }
   assert.equal(await page.evaluate(() => __nativeCalls.some(c => c.includes('TrackingAuthorization'))), false);
   await context.close();
@@ -707,7 +723,7 @@ for (const outcome of ['refused', 'no fill', 'dismissed', 'load timeout', 'show 
     await page.clock.runFor(15001);
   }
   await page.waitForSelector('#over:not([hidden])');
-  assert.equal(await page.locator('#offer').isHidden(), true);
+  await page.locator('#offer').waitFor({ state: 'hidden' }); // exit fade
   assert.equal(await page.locator('#privacySetup').isHidden(), true);
   assert.equal(await page.evaluate(() => __ts.state), 'over');
   assert.equal(await page.evaluate(() => __ts.moving), null, 'no free continuation');
@@ -750,7 +766,7 @@ test('owner QA: first native tutorial and Skip run stay interactive until the fi
   await page.evaluate(() => __resolveNative('form', { canRequestAds: false }));
   await page.waitForFunction(() => !document.querySelector('.hud').inert);
   assert.equal(await page.locator('#privacySetup').isHidden(), true);
-  assert.deepEqual(await page.evaluate(() => __nativeCalls), ['AdMob.requestConsentInfo', 'SplashScreen.hide', 'AdMob.showConsentForm']);
+  assert.deepEqual(await page.evaluate(() => __nativeCalls), ['AdMob.requestConsentInfo', 'SplashScreen.hide', 'AdMob.showConsentForm', 'AdMob.requestConsentInfo']);
   await context.close();
 });
 
@@ -777,7 +793,7 @@ test('owner QA: completed native tutorial defers UMP presentation until replay, 
   assert.equal(await page.evaluate(() => __ts.score), 0);
   await lose(page);
   await page.locator('#menuBtn').click();
-  assert.deepEqual(await page.evaluate(() => __nativeCalls), ['AdMob.requestConsentInfo', 'SplashScreen.hide', 'AdMob.showConsentForm'], 'no duplicate consent or separate ATT call');
+  assert.deepEqual(await page.evaluate(() => __nativeCalls), ['AdMob.requestConsentInfo', 'SplashScreen.hide', 'AdMob.showConsentForm', 'AdMob.requestConsentInfo'], 'no duplicate consent or separate ATT call');
   await context.close();
 });
 
@@ -848,7 +864,7 @@ for (const entry of ['menu Play', 'results replay']) test(`startup: late REQUIRE
   await lose(page);
   await page.locator('#menuBtn').click();
   assert.equal(await page.evaluate(() => __nativeCalls.filter(c => c === 'AdMob.showConsentForm').length), 1);
-  assert.equal(await page.evaluate(() => __nativeCalls.filter(c => c === 'AdMob.requestConsentInfo').length), 1);
+  assert.equal(await page.evaluate(() => __nativeCalls.filter(c => c === 'AdMob.requestConsentInfo').length), 2);
   await context.close();
 });
 
@@ -868,7 +884,7 @@ test('startup: returning launch stays silent until REQUIRED info arrives at the 
   assert.equal(await page.locator('#privacySetup').isHidden(), true);
   await page.locator('[data-page="endless"] [data-play]').click();
   assert.equal(await page.evaluate(() => __ts.state), 'playing');
-  assert.deepEqual(await page.evaluate(() => __nativeCalls), ['AdMob.requestConsentInfo', 'SplashScreen.hide', 'AdMob.showConsentForm']);
+  assert.deepEqual(await page.evaluate(() => __nativeCalls), ['AdMob.requestConsentInfo', 'SplashScreen.hide', 'AdMob.showConsentForm', 'AdMob.requestConsentInfo']);
   await context.close();
 });
 
@@ -1004,7 +1020,7 @@ async function observeBest(page) {
   });
 }
 for (const [mode, shape, previous] of [['endless', 'square', 5], ['time', 'circle', 1]]) test(`follow-up: ${mode}/${shape} New Best happens once across Continue and persists results`, async () => {
-  const key = `ss_best_${mode}_${shape}`;
+  const key = mode === 'time' ? `ss_best_time30_${shape}` : `ss_best_${mode}_${shape}`;
   const { page, context } = await polishFixture({}, { [key]: previous, ss_noads: 1, ss_allshapes: 1 });
   await observeBest(page);
   await page.evaluate(([m, s]) => __ts.start(m, s), [mode, shape]);

@@ -18,12 +18,15 @@ async function boot(options = {}) {
   firebase.getAppInstanceId = async () => ({ appInstanceId: 'test-installation' });
   const info = () => ({ status: state.status, canRequestAds: state.canRequestAds, isConsentFormAvailable: state.form, privacyOptionsRequirementStatus: 'REQUIRED' });
   const plugins = {
-    RegionalAge: { getRequirements: async () => ({ status: 'notRequired' }) },
+    RegionalAge: {
+      getRequirements: async () => ({ status: 'notRequired' }),
+      checkAnalyticsUpdate: async () => ({ allowed: true })
+    },
     FirebaseAnalytics: firebase,
     AnalyticsConsent: { getConsentModes: async () => { record('AnalyticsConsent', 'getConsentModes'); return { values: state.modes }; } },
     AdMob: {
       requestConsentInfo: async args => { assert.equal(context.window.Analytics.enabled(), false, 'collection stops before every UMP update'); record('AdMob', 'requestConsentInfo', args); return info(); },
-      showConsentForm: async () => { record('AdMob', 'showConsentForm'); state.status = state.formStatus || 'OBTAINED'; state.modes = state.formModes || '2221'; return info(); },
+      showConsentForm: async () => { if (state.status !== 'REQUIRED') return info(); record('AdMob', 'showConsentForm'); state.status = state.formStatus || 'OBTAINED'; state.modes = state.formModes || '2221'; return info(); },
       showPrivacyOptionsForm: async () => { assert.equal(context.window.Analytics.enabled(), false); record('AdMob', 'showPrivacyOptionsForm'); state.modes = state.privacyModes || '2222'; },
       initialize: async args => record('AdMob', 'initialize', args),
       prepareRewardVideoAd: async args => record('AdMob', 'prepareRewardVideoAd', args),

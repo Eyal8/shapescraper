@@ -18,6 +18,7 @@
   --gold: #ffd166;
   --done: #7cf3c4;
   --warn: #fff1c2;
+  --danger: #ff9b85;
   --shadow: rgba(20, 24, 40, 0.28);
   --bg-fallback: #9dbef2;
   --launch-sky: url("launch-background.png");
@@ -97,7 +98,10 @@ dialog { pointer-events: auto; touch-action: manipulation; }
 }
 #popup.show { opacity: 1; transform: none; transition-duration: var(--motion-in); }
 #popup small { display: block; margin-top: 4px; font-size: 15px; letter-spacing: 0.14em; color: var(--gold); }
-#popup.streak { background: rgba(20,23,40,.72); }
+#popup.streak, #popup.mint { background: rgba(20,23,40,.72); }
+#popup.mint small { color: var(--done); }
+#popup.boom { background: rgba(110,32,30,.86); }
+#popup.boom small { color: var(--ink); }
 #popup.gold { padding: 8px 14px; border: 1px solid rgba(255,209,102,.65); font-weight: 800; background: rgba(20,23,40,.86); text-shadow: none; }
 #hint {
   position: fixed; left: 50%; bottom: calc(18% + env(safe-area-inset-bottom)); transform: translateX(-50%);
@@ -293,9 +297,9 @@ dialog[data-closing]::backdrop { opacity: 0; }
 #helpBtn.beckon { animation: beckon 1s ease-out 1; }
 @keyframes beckon { 0% { transform: scale(0.85); opacity: 0; } 35% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(255,209,102,0); } 65% { box-shadow: 0 0 0 5px rgba(255,209,102,0.22); } 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(255,209,102,0); } }
 .skip {
-  pointer-events: auto; height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+  pointer-events: auto; height: 44px; padding: 0 12px; border-radius: 999px; cursor: pointer;
   background: var(--card); border: 1px solid var(--card-line); color: var(--ink);
-  font: 500 12px var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+  font: 500 11px var(--mono); letter-spacing: 0.04em; text-transform: uppercase;
 }
 #coach {
   position: fixed; left: 50%; z-index: 14; width: min(340px, calc(100vw - 40px)); box-sizing: border-box;
@@ -304,7 +308,7 @@ dialog[data-closing]::backdrop { opacity: 0; }
   opacity: 0; transform: translate(-50%, 4px) scale(.98); transition: opacity var(--motion-out), transform var(--motion-out) var(--ease-ui);
 }
 #coach.show { opacity: 1; transform: translate(-50%, 0) scale(1); transition-duration: var(--motion-in); }
-#coach[data-pos="top"] { top: calc(env(safe-area-inset-top, 0px) + 200px); }
+#coach[data-pos="top"] { top: calc(env(safe-area-inset-top, 0px) + min(96px, 18vw) + 136px); }
 #coach[data-pos="mid"] { top: 40%; }
 #coach[data-pos="low"] { bottom: calc(env(safe-area-inset-bottom, 0px) + 14%); }
 #coach b { display: block; font: 800 19px/1.15 var(--display); }
@@ -316,8 +320,8 @@ dialog[data-closing]::backdrop { opacity: 0; }
 #intro { position: fixed; inset: 0; z-index: 16; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(10, 12, 24, 0.74); }
 #intro .card { width: min(320px, 100%); padding: 22px 18px 18px; gap: 14px; background: #24283d; color: #fff; text-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 #introTitle { font-size: 22px; }
-#dailyHelper { margin: 0; font-size: 11px; line-height: 1.4; color: var(--ink-soft); }
 #privacySetup { position: fixed; z-index: 50; top: calc(env(safe-area-inset-top, 0px) + 76px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 48px); box-sizing: border-box; padding: 12px 16px; border-radius: 14px; background: var(--card-strong); color: #fff; text-align: center; font-size: 13px; pointer-events: none; }
+#dailyHelper { margin: 0; font-size: 11px; line-height: 1.4; color: var(--ink-soft); }
 #introBody { display: flex; flex-direction: column; gap: 10px; text-align: center; }
 #intro p { margin: 0; font-size: 14px; line-height: 1.4; }
 /* shine on the Unlock-all offer after a trial run */
@@ -407,13 +411,14 @@ dialog[data-closing]::backdrop { opacity: 0; }
 #adSim p { margin: 0; color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; }
 #adClose { pointer-events: auto; }
 #adClose:disabled { opacity: 0.4; }
-/* menu pages: three equal-height pages side by side; the track slides between them */
-.pages { width: 100%; overflow: hidden; touch-action: pan-y; }
-.track { display: flex; transition: transform var(--motion-menu) var(--ease-ui); }
+/* The active mode sets the viewport height; Daily does not stretch the other pages. */
+.pages { width: 100%; overflow: hidden; touch-action: pan-y; transition: height var(--motion-menu) var(--ease-ui); }
+.track { display: flex; align-items: flex-start; transition: transform var(--motion-menu) var(--ease-ui); }
 .page { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 2px; display: flex; flex-direction: column; gap: 12px; }
 .page-main { display: flex; flex-direction: column; gap: 12px; flex: 1; }
 .page .play { margin-top: auto; min-height: 62px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-block: 10px; }
-.page-main, .page-lock { min-height: 182px; }
+.page-main { min-height: 0; }
+.page-lock { min-height: 182px; }
 .best { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; }
 .best .big { font-size: 34px; }
 .best .sub { font-size: 12px; color: var(--ink-soft); text-wrap: balance; }
@@ -442,7 +447,7 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
 .hud.menu-open #popup { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 60px); width: max-content; max-width: calc(100% - 32px); margin-top: 0; z-index: 16; }
 @media (max-height: 720px) { #menu { gap: 6px; } }
 @media (max-height: 640px) {
-  #menu .page-main, #menu .page-lock { min-height: 142px; }
+  #menu .page-lock { min-height: 142px; }
   #menu .page, #menu .page-main { gap: 8px; }
   #menu .page .play { min-height: 52px; }
 }
@@ -460,6 +465,63 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
 .menu-footer .privacy-links > * { font:inherit; letter-spacing:.04em; text-transform:none; text-decoration:underline; text-underline-offset:3px; min-height:44px; padding:0 8px; }
 .menu-footer .privacy-btn { margin:0; color:inherit; }
 .menu-footer .privacy-btn[hidden] { display:none; }
+.menu-footer .app-version { font-size:11px; line-height:1.5; padding-bottom:4px; }
+.time-lab { margin:12px 0 0; padding:12px; border:1px solid var(--chip-line); border-radius:16px; text-align:left; }
+.hud.menu-open #menu.lab-menu { touch-action:pan-y; }
+.time-lab legend { padding:0 6px; font-size:12px; color:var(--gold); }
+.time-lab .lab-caption { display:block; margin:0 0 6px; font-size:11px; }
+.lab-times, .lab-rules { display:flex; gap:6px; margin-bottom:10px; }
+.time-lab button { min-height:44px; border:1px solid var(--chip-line); border-radius:10px; background:var(--chip); cursor:pointer; }
+.lab-times button { flex:1; padding:6px 0; font-size:12px; }
+.lab-rules button { flex:1; padding:8px 5px; font-size:11px; line-height:1.5; }
+.time-lab button[aria-checked="true"] { background:var(--gold); color:var(--ink-dark); border-color:var(--gold); }
+.time-lab p { font-size:11px; line-height:1.6; margin:6px 0 0; color:var(--ink-soft); }
+.lab-bonuses { display:flex; gap:6px; margin-bottom:10px; }
+.lab-bonuses button { flex:1; padding:6px 2px; font-size:12px; }
+.time-lab-build #noAdsBtn, .time-lab-build #restoreBtn { display:none; }
+.lab-note { font-size:11px; line-height:1.6; margin:4px 0 10px; color:var(--ink-soft); }
+#timeLabResult { text-align:left; margin:12px 0; font-size:12px; line-height:1.7; }
+#timeLabResult p { margin:4px 0; }
+
+/* The incoming special block names its effect; colour matches its popup. */
+#cue { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 8%); transform: translate(-50%, 6px);
+  z-index: 4; display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 16px; border-radius: 999px; white-space: nowrap;
+  background: var(--card-strong); border: 1.5px solid var(--cue, var(--gold)); color: var(--ink); text-align: left;
+  pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--motion-out), transform var(--motion-in) var(--ease-ui), visibility 0s var(--motion-out); }
+#cue.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+#cue[data-kind="repair"] { --cue: var(--done); }
+#cue[data-kind="bomb"] { --cue: var(--danger); }
+#cue svg { width: 28px; height: 28px; flex: none; color: var(--cue, var(--gold)); }
+#cue b { display: block; font: 800 15px/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--cue, var(--gold)); }
+#cue span { display: block; margin-top: 2px; font-size: 12px; }
+.mode-tip { margin: 0; font-size: 12px; line-height: 1.5; text-align: center; color: var(--ink); }
+.mode-tip svg { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; color: var(--gold); }
+
+/* Results: one headline, one big number, then only what changed. */
+#over .card { gap: 10px; }
+.result-head { display: flex; align-items: center; justify-content: center; gap: 9px; font: 800 15px/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.result-head svg { width: 20px; height: 20px; fill: currentColor; }
+#overStats { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#overStats .big { font-size: 64px; }
+.best-line { display: flex; align-items: baseline; gap: 8px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); }
+.best-line span:last-child { font: 800 18px var(--display); letter-spacing: 0; color: var(--ink); }
+#newBest { font: 800 17px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+#timeEarned { display: flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+#timeEarned svg { width: 16px; height: 16px; }
+#dailyPips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; max-width: 260px; }
+#dailyPips i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.75); box-sizing: border-box; }
+#dailyPips i.on { background: var(--gold); border-color: var(--gold); }
+#unlockNote { white-space: pre-line; line-height: 1.7; }
+/* Narrow or short phones: sound and vibration sit side by side, clear of the menu card. */
+@media (max-width: 340px), (max-height: 700px) {
+  #toggles { flex-direction: row; gap: 6px; top: calc(env(safe-area-inset-top, 0px) + 14px); right: max(10px, env(safe-area-inset-right, 0px)); }
+  .hud #popup.note { margin-top: 44px; }
+}
+@media (max-width: 340px) {
+  .panel h1 { font-size: 21px; } /* narrow enough to sit between the corner buttons */
+}
+/* Sentences (not game shouts) are small, wrap, and never run under the corner buttons. */
+.hud #popup.note { max-width: calc(100% - 128px); padding: 10px 12px; font: 500 13px/1.45 var(--mono); letter-spacing: 0; text-transform: none; }
 </style>
 
 <canvas id="c" aria-label="Shapescraper game"></canvas>
@@ -473,6 +535,7 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
   <button type="button" id="devPalette" hidden>Palette</button>
   <div id="hint" hidden>Tap anywhere to drop</div>
   <div id="tip"></div>
+  <div id="cue" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><div><b></b><span></span></div></div>
 
   <div class="panel" id="menu">
     <h1>Shape<br>scraper</h1>
@@ -483,9 +546,10 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
         <button type="button" class="seg-btn" role="radio" data-mode="time">Time Attack</button>
         <button type="button" class="seg-btn" role="radio" data-mode="daily">Daily</button>
       </div>
-      <div class="pages"><div class="track" id="track">
+      <div class="pages" id="pages"><div class="track" id="track">
       <section class="page" data-page="endless" aria-label="Endless">
         <div class="page-main">
+          <p id="endlessLabRules" class="lab-note" hidden>Restore blocks appear on a narrow tower after floor 7. A Perfect restores up to 25% of the starting area. Offers are 12–18 floors apart.</p>
           <div class="shapes" data-picker role="radiogroup" aria-label="Shape"></div>
           <div class="best"><span class="label" data-best-label>Best</span><span class="big" data-best>0</span><span class="sub" data-best-sub hidden></span><button type="button" class="link-btn buy-all" data-buy-all hidden>Unlock all shapes</button></div>
         </div>
@@ -500,7 +564,29 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
       <section class="page" data-page="time" aria-label="Time Attack">
         <div class="page-main">
           <div class="shapes" data-picker role="radiogroup" aria-label="Shape"></div>
-          <div class="best"><span class="label" data-best-label>Best in 60 seconds</span><span class="big" data-best>0</span><span class="sub" data-best-sub hidden></span><button type="button" class="link-btn buy-all" data-buy-all hidden>Unlock all shapes</button></div>
+          <div class="best"><span class="label" data-best-label>Best in 30 seconds</span><span class="big" data-best>0</span><span class="sub" data-best-sub hidden></span><button type="button" class="link-btn buy-all" data-buy-all hidden>Unlock all shapes</button></div>
+          <p class="mode-tip" id="timeTip"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7.5 3c0 7.7 9 10.3 9 18M16.5 3c0 7.7-9 10.3-9 18"/></svg>Perfect an hourglass for +3s</p>
+          <fieldset class="time-lab" id="timeLabControls" hidden>
+            <legend>Time Attack Lab</legend>
+            <span class="lab-caption" id="labTimeLabel">Starting time</span>
+            <div class="lab-times" role="radiogroup" aria-labelledby="labTimeLabel">
+              <button type="button" role="radio" data-lab-time="10">10s</button>
+              <button type="button" role="radio" data-lab-time="15">15s</button>
+              <button type="button" role="radio" data-lab-time="20">20s</button>
+              <button type="button" role="radio" data-lab-time="25">25s</button>
+              <button type="button" role="radio" data-lab-time="30">30s</button>
+            </div>
+            <span class="lab-caption" id="labBonusLabel">Time Block bonus</span>
+            <div class="lab-bonuses" role="radiogroup" aria-labelledby="labBonusLabel">
+              <button type="button" role="radio" data-lab-bonus="2">+2s</button>
+              <button type="button" role="radio" data-lab-bonus="3">+3s</button>
+              <button type="button" role="radio" data-lab-bonus="4">+4s</button>
+              <button type="button" role="radio" data-lab-bonus="mixed">2–4s</button>
+            </div>
+            <p id="timeLabRules"></p>
+            <p>Lab scores stay separate. No continues.</p>
+            <p id="timeLabLast" hidden></p>
+          </fieldset>
         </div>
         <div class="page-lock" hidden>
           <div class="lock-badge"><svg class="lock" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5"/><rect x="2" y="5.5" width="8" height="5.5" rx="1.2"/></svg></div>
@@ -517,6 +603,7 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
           <div class="daily-goal" aria-live="polite"><svg viewBox="-1 -1 2 2" aria-hidden="true"><path class="glyph" id="dailyGlyph" d=""/></svg><div class="goal-text"><span class="label goal-kicker" id="dailyKicker">Today's shape</span><b id="dailyShape"></b><span id="dailyGoal"></span></div></div>
           <div class="week" id="week" role="group" aria-label="Choose a day this week"></div>
           <div class="cal-legend week-legend"><span><i class="lg-done"></i>Streak day</span><span><i class="lg-late"></i>Late</span><span><i class="lg-played"></i>Played</span><span><i class="lg-today"></i>Today</span></div>
+          <p id="dailyLabRules" class="lab-note" hidden>Explosive blocks at floors 3, 7, 11 and every 4th floor after. Perfect to defuse. An imperfect hit removes two floors and their Perfect progress; missing the tower ends the run.</p>
           <p id="dailyHelper">Come back daily to build your streak.</p>
           <button type="button" class="btn gold shine save-streak" data-save-streak hidden></button>
         </div>
@@ -543,6 +630,7 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
         <button type="button" class="link-btn privacy-btn" hidden>Privacy choices</button>
       </div>
       <a class="credit" href="https://beno74.com" target="_blank" rel="noopener noreferrer">BENO74 STUDIOS</a>
+      <span class="app-version" id="appVersion" hidden></span>
     </footer>
   </div>
 
@@ -583,14 +671,16 @@ p, .info, .label, .celebrate-title { text-wrap: balance; }
         <div class="stamp"><svg viewBox="-1 -1 2 2" aria-hidden="true"><path id="unlockGlyph"/></svg><span id="unlockName">Triangle</span></div>
         <div class="celebrate-title" id="unlockTitle">New shape unlocked!</div>
       </div>
-      <div class="label" id="overMode">Endless</div>
-      <div id="dailyBig" hidden><span class="big" id="dailyCount">0 / 0</span><span class="label">Perfect drops</span></div>
-      <div class="stats" id="overStats">
-        <div><span class="label">Score</span><span class="big" id="finalScore">0</span></div>
-        <div><span class="label" id="bestLabel">Best</span><span class="big" id="finalBest">0</span></div>
+      <div class="result-head" id="overMode"><svg viewBox="-1 -1 2 2" aria-hidden="true"><path id="overGlyph"/></svg><span id="overTitle">Endless</span></div>
+      <div id="dailyBig" hidden><span class="big" id="dailyCount">0 / 0</span><div id="dailyPips" aria-hidden="true"></div><span class="label">Perfect drops</span></div>
+      <div id="overStats">
+        <span class="big" id="finalScore" aria-label="Score">0</span>
+        <div class="best-line"><span id="bestLabel">Best</span><span id="finalBest">0</span></div>
       </div>
-      <div class="label" id="newBest" hidden>New best</div>
+      <div id="newBest" hidden>New best!</div>
+      <div id="timeEarned" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7.5 3c0 7.7 9 10.3 9 18M16.5 3c0 7.7-9 10.3-9 18"/></svg><span></span></div>
       <div class="label" id="overGoal" hidden></div>
+      <div id="timeLabResult" hidden></div>
       <div class="label" id="unlockNote" hidden></div>
       <div class="actions">
         <button type="button" class="btn primary gold shine" id="trialBuyBtn" hidden>Unlock all shapes</button>
@@ -686,6 +776,7 @@ window.AgeAssurance = (() => {
     ? window.capacitorExports.registerPlugin('RegionalAge') : null;
   let state = { status: ['ios', 'android'].includes(platform) ? 'pending' : 'web' };
   let checkPromise, requestPromise;
+  let analyticsUpdateAllowed = platform !== 'ios';
   const valid = new Set(['notRequired', 'required', 'resolved', 'unsupported', 'unavailable', 'unresolved', 'declined', 'verificationRequired', 'error']);
   function accept(result) {
     if (!result || !valid.has(result.status)) return { status: 'error' };
@@ -709,6 +800,11 @@ window.AgeAssurance = (() => {
         try { state = accept(await plugin.requestRequiredAgeRange()); }
         catch (_) { state = { status: 'error' }; }
       }
+      if (platform === 'ios' && ['resolved', 'notRequired', 'unsupported'].includes(state.status)) {
+        // A significant-update acknowledgement never substitutes for UMP consent.
+        try { analyticsUpdateAllowed = (await plugin.checkAnalyticsUpdate()).allowed === true; }
+        catch (_) { analyticsUpdateAllowed = false; }
+      }
       return state;
     })());
   }
@@ -716,7 +812,7 @@ window.AgeAssurance = (() => {
   const adsAllowed = () => regularFlow() || state.status === 'resolved';
   // Conservative per-user choice: no optional analytics for a known minor until
   // a separately verified minor analytics-permission path exists. Never log the signal.
-  const analyticsAllowed = () => regularFlow() || (state.status === 'resolved' && !state.minor);
+  const analyticsAllowed = () => analyticsUpdateAllowed && (regularFlow() || (state.status === 'resolved' && !state.minor));
   const adOptions = () => state.status === 'resolved' && state.minor
     ? (state.childDirected ? { maxAdContentRating: 'General' } : {}) : {};
   const consentOptions = () => state.status === 'resolved' && state.minor ? { tagForUnderAgeOfConsent: true } : {};
@@ -968,7 +1064,7 @@ window.Ads = (function () {
   let initialized = false;
   let privacyBusy = false;
   let consentGeneration = 0;
-  let consentInfo, consentInfoPromise, startupPromise, adsStartPromise, initializePromise, trackingPromise;
+  let consentInfo, consentInfoPromise, startupPromise, adsStartPromise, initializePromise;
   const loading = { interstitial: null, rewarded: null };
 
   // Only non-presenting native work is bounded; UMP forms cannot safely be cancelled.
@@ -1016,16 +1112,6 @@ window.Ads = (function () {
       await (initializePromise || (initializePromise = bounded(AdMob.initialize({ initializeForTesting: CONFIG.testing, maxAdContentRating: 'Teen', ...window.AgeAssurance.adOptions() }), 15000)));
       initialized = true;
     }
-    // UMP gets the first opportunity to show its IDFA explainer and Apple's ATT.
-    // Complete an unanswered ATT choice once, without granting analytics consent.
-    if (platform === 'ios' && window.AgeAssurance.trackingAllowed()) {
-      await (trackingPromise || (trackingPromise = (async () => {
-        try {
-          const tracking = await AdMob.trackingAuthorizationStatus();
-          if (tracking.status === 'notDetermined') await AdMob.requestTrackingAuthorization();
-        } catch (_) {} // ATT availability does not block the game or grant permission.
-      })()));
-    }
     preload('rewarded');
     if (!adFree()) preload('interstitial');
   }
@@ -1041,15 +1127,24 @@ window.Ads = (function () {
       let info = await refreshConsentInfo();
       if (!info) return; // fail closed; a late refresh never presents anything on its own
       // Let UMP decide which forms are required, including the iOS IDFA explainer/ATT.
-      if (info.status === 'REQUIRED' && info.isConsentFormAvailable) {
+      // The app never requests ATT itself, so a refusal is never followed by another request.
+      // On iOS the native "load and present if required" call also runs outside the broad
+      // REQUIRED status; known minors only ever see a form that UMP reports as required.
+      const formRequired = info.status === 'REQUIRED' && info.isConsentFormAvailable;
+      const iosDecides = platform === 'ios' && info.isConsentFormAvailable && window.AgeAssurance.trackingAllowed();
+      if (formRequired || iosDecides) {
         privacyBusy = true;
         await window.Analytics.reconcile(false);
-        await AdMob.showConsentForm();
+        let shown = null;
+        try { shown = await AdMob.showConsentForm(); }
+        catch (e) { if (formRequired) throw e; } // nothing was required: keep the current answer
         // iOS ATT completion can report OBTAINED with non-applicable analytics
         // values. Refresh UMP applicability before applying the analytics gate.
-        info = await bounded(AdMob.requestConsentInfo(consentOptions()), 8000);
-        consentInfo = info;
-        consentInfoPromise = Promise.resolve(info);
+        if (formRequired || (shown && shown.status && shown.status !== info.status)) {
+          info = await bounded(AdMob.requestConsentInfo(consentOptions()), 8000);
+          consentInfo = info;
+          consentInfoPromise = Promise.resolve(info);
+        }
       }
       // Ad initialization does not hold gameplay; eligibility still gates every load.
       adsStartPromise = startAds(info).catch(e => { canRequestAds = false; console.warn('Ads unavailable', e); });
@@ -1243,9 +1338,20 @@ window.Ads = (function () {
   // Each mode has its own targets: Endless shapes unlock from Endless scores, Time Attack shapes from Time Attack scores.
   const UNLOCK = {
     endless: { circle: 20, triangle: 25, pentagon: 30, hexagon: 35, octagon: 40, cross: 45, heart: 50, star: 55 },
-    time: { circle: 15, triangle: 20, pentagon: 25, hexagon: 30, octagon: 33, cross: 36, heart: 40, star: 44 }
+    time: { circle: 15, triangle: 20, pentagon: 24, hexagon: 27, octagon: 30, cross: 33, heart: 37, star: 40 }
   };
-  const TIME_START = 60, TIME_BONUS = 2, TIME_CONTINUE = 15;
+  // Time Attack: a 30-second clock. Only a Perfect on an hourglass Time Block adds time.
+  const TIME_START = 30, TIME_BONUS = 3, TIME_CONTINUE = 10;
+  // How often Time Blocks arrive (floors). A Continue is borrowed time, so they become rarer.
+  const TIME_BLOCKS = {
+    normal: { first: [4, 7], gap: [4, 7], rescues: 2, rescueAt: 4 },
+    continued: { first: [6, 9], gap: [7, 10], rescues: 1, rescueAt: 3 }
+  };
+  // Private tuning build: extra clock controls and fully separate saves. Store builds keep this off.
+  const TIME_ATTACK_LAB = false;
+  const LAB_TIMES = [10, 15, 20, 25, 30];
+  const LAB_BONUSES = ['2', '3', '4', 'mixed'];
+  document.body.classList.toggle('time-lab-build', TIME_ATTACK_LAB);
   const MODE_UNLOCK = { time: 20, daily: 15 }; // best Endless score (any shape) that opens each mode
   const DAILY_GAMES = 3; // ...or Daily opens after this many games, whatever the score
   const DAILY_HISTORY = 60;    // how many past days the calendar offers
@@ -1257,10 +1363,79 @@ window.Ads = (function () {
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) {
+      // Private experiments never write ordinary bests, unlocks or calendar history.
+      if (TIME_ATTACK_LAB && !/^(ss_time_lab_|ss_blocks_lab_|ts_muted$|ss_haptics$|ss_dev_palette$)/.test(k)) return;
       if (tutorialRun && tutorialRun.practice && k !== 'ts_muted' && k !== 'ss_haptics') return;
       try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
     }
   };
+
+  const savedLabSettings = store.get('ss_time_lab_settings_v2', null);
+  let labSettings = {
+    seconds: LAB_TIMES.includes(savedLabSettings?.seconds) ? savedLabSettings.seconds : 30,
+    bonus: LAB_BONUSES.includes(savedLabSettings?.bonus) ? savedLabSettings.bonus : '3'
+  };
+  let timeRun = null; // the current Time Attack run's Time Block schedule
+  const labBestKey = (s, config = labSettings) => 'ss_time_lab_best_v2_' + config.seconds + '_' + config.bonus + '_' + s;
+  const labBonusName = (bonus) => bonus === 'mixed' ? '2–4s Time Blocks' : '+' + bonus + 's Time Blocks';
+  const labRandomInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  // Plan once per floor: recreating a missing mover must preserve its reward and schedule.
+  function planTimeBlock(lvl) {
+    if (!timeRun) return 0;
+    if (timeRun.pending?.floor === lvl) return timeRun.pending.bonus;
+    const rules = TIME_BLOCKS[timeRun.continued ? 'continued' : 'normal'];
+    const scheduled = lvl >= timeRun.nextTimeFloor;
+    const assist = !scheduled && timeRun.assists < rules.rescues && lvl >= 3 && timeLeft <= rules.rescueAt && lvl >= timeRun.assistReadyAt && timeRun.timeChain < 2;
+    let bonus = 0;
+    if (scheduled || assist) {
+      bonus = timeRun.bonus === 'mixed' ? labRandomInt(2, 4) : Number(timeRun.bonus);
+      timeRun.timeChain = timeRun.lastTimeFloor === lvl - 1 ? timeRun.timeChain + 1 : 1;
+      timeRun.lastTimeFloor = lvl;
+      timeRun.nextTimeFloor = lvl + labRandomInt(...rules.gap);
+      if (assist) { timeRun.assistReadyAt = lvl + 6; timeRun.assists++; }
+    } else timeRun.timeChain = 0;
+    timeRun.pending = { floor: lvl, bonus, assisted: assist };
+    return bonus;
+  }
+  // After a Continue the schedule restarts: no instant reward, and at most one late rescue.
+  function continueTimeRun(lvl) {
+    if (!timeRun) return;
+    Object.assign(timeRun, { continued: true, pending: null, lastTimeFloor: -1, timeChain: 0, assists: 0,
+      assistReadyAt: lvl + 2, nextTimeFloor: lvl + labRandomInt(...TIME_BLOCKS.continued.first) });
+  }
+  function labHistory() {
+    const saved = store.get('ss_time_lab_runs_v2', []);
+    return Array.isArray(saved) ? saved.slice(-20) : [];
+  }
+  function renderLabControls() {
+    $('timeLabControls').hidden = !TIME_ATTACK_LAB;
+    $('endlessLabRules').hidden = !TIME_ATTACK_LAB;
+    $('dailyLabRules').hidden = !TIME_ATTACK_LAB;
+    $('menu').classList.toggle('lab-menu', TIME_ATTACK_LAB && mode === 'time');
+    if (!TIME_ATTACK_LAB) return;
+    document.querySelectorAll('[data-lab-time], [data-lab-bonus]').forEach(b => {
+      const selected = b.dataset.labTime ? Number(b.dataset.labTime) === labSettings.seconds : b.dataset.labBonus === labSettings.bonus;
+      b.setAttribute('aria-checked', String(selected)); b.tabIndex = selected ? 0 : -1;
+    });
+    $('timeLabRules').textContent = 'Land a marked Time Block Perfect to earn its bonus. Spacing varies, with up to 2 rescue blocks per run when time is low.';
+    const last = labHistory().at(-1), el = $('timeLabLast');
+    el.hidden = !last;
+    if (last) el.textContent = 'Last: ' + last.seconds + 's, ' + labBonusName(last.bonus) + ', ' + SHAPE_NAMES[last.shape] + '. ' + last.score + ' floors in ' + last.elapsed.toFixed(1) + 's. ' + (last.reason === 'time' ? "Time's up." : 'Missed tower.');
+  }
+  document.querySelectorAll('[data-lab-time], [data-lab-bonus]').forEach(b => b.addEventListener('click', () => {
+    if (!TIME_ATTACK_LAB || state !== 'menu' || busy) return;
+    labSettings = { ...labSettings, ...(b.dataset.labTime ? { seconds: Number(b.dataset.labTime) } : { bonus: b.dataset.labBonus }) };
+    store.set('ss_time_lab_settings_v2', labSettings);
+    renderMenu();
+  }));
+  document.querySelectorAll('.time-lab [role="radiogroup"]').forEach(group => group.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const buttons = [...group.querySelectorAll('button')], index = buttons.indexOf(document.activeElement);
+    const next = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1
+      : (index + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1) + buttons.length) % buttons.length;
+    buttons[next].click(); buttons[next].focus();
+  }));
 
   // ---------- shapes, modes, progress ----------
   const SHAPES = ['square', 'circle', 'triangle', 'pentagon', 'hexagon', 'octagon', 'cross', 'heart', 'star'];
@@ -1275,14 +1450,16 @@ window.Ads = (function () {
   };
   const MODES = { endless: 'Endless', time: 'Time Attack', daily: 'Daily' };
 
-  let mode = store.get('ss_mode2', 'endless');
+  let mode = TIME_ATTACK_LAB ? 'time' : store.get('ss_mode2', 'endless');
   if (!MODES[mode]) mode = 'endless';
   let shape = store.get('ss_shape', 'square');
   if (!SHAPES.includes(shape)) shape = 'square';
 
-  const bestKey = (m, s) => 'ss_best_' + m + '_' + s;
+  // Time Attack records restarted with the 30-second rules; the 60-second records stay untouched on the device.
+  const bestKey = (m, s) => (m === 'time' ? 'ss_best_time30_' : 'ss_best_' + m + '_') + s;
   function bestOf(m, s) {
     if (m === 'daily') return dayRec(dayKey()).best;
+    if (TIME_ATTACK_LAB && m === 'endless') return store.get('ss_blocks_lab_best_v1_' + s, 0);
     const legacy = m === 'endless' && s === 'square' ? Math.max(store.get('ss_best_classic', 0) || 0, store.get('ts_best', 0) || 0) : 0;
     return store.get(bestKey(m, s), legacy) || 0;
   }
@@ -1290,13 +1467,20 @@ window.Ads = (function () {
   function unlockedSet() { return [...new Set([...store.get('ss_unlocked', ['square']), ...store.get('ss_unlocked_time', [])])]; }
   const prevShape = (s) => SHAPES[SHAPES.indexOf(s) - 1];
   function isUnlocked(s) {
-    if (s === 'square' || unlockedSet().includes(s) || (window.Store && window.Store.allShapes())) return true;
+    if (TIME_ATTACK_LAB || s === 'square' || unlockedSet().includes(s) || (window.Store && window.Store.allShapes())) return true;
     const prev = prevShape(s);
     return bestOf('endless', prev) >= UNLOCK.endless[s] || bestOf('time', prev) >= UNLOCK.time[s];
   }
   function unlock(s) { const u = store.get('ss_unlocked', ['square']); if (!u.includes(s)) { u.push(s); store.set('ss_unlocked', u); } }
+  // Once per device: keep every shape already earned with a 60-second record.
+  if (!TIME_ATTACK_LAB && !store.get('ss_time30_migrated', 0)) {
+    const earned60 = { circle: 15, triangle: 20, pentagon: 25, hexagon: 30, octagon: 33, cross: 36, heart: 40, star: 44 };
+    SHAPES.slice(1).forEach((s) => { if ((store.get('ss_best_time_' + prevShape(s), 0) || 0) >= earned60[s]) unlock(s); });
+    store.set('ss_time30_migrated', 1);
+  }
   const endlessBestAny = () => Math.max(...SHAPES.map((s) => bestOf('endless', s)));
   function modeUnlocked(m) {
+    if (TIME_ATTACK_LAB) return true;
     if (m === 'endless') return true;
     if (m === 'daily' && (store.get('ss_games', 0) || 0) >= DAILY_GAMES) return true;
     return store.get('ss_modes_unlocked', []).includes(m) || endlessBestAny() >= MODE_UNLOCK[m];
@@ -1332,11 +1516,11 @@ window.Ads = (function () {
     return { key, shape: s, goal: { type: 'perfects', n }, hue };
   }
   function pinDayShape(key) { const rec = dayRec(key); if (!rec.shape) { rec.shape = dailyConfig(key).shape; saveDay(key, rec); } }
-  const goalText = (cfg) => 'Land ' + cfg.goal.n + ' perfect drops';
+  const goalText = (cfg) => (TIME_ATTACK_LAB ? 'Keep ' : 'Land ') + cfg.goal.n + (TIME_ATTACK_LAB ? ' Perfect floors' : ' perfect drops');
   // One record per calendar day: best floors, most perfects, completed, completed on the day itself, unlocked (past days).
-  function days() { return store.get('ss_days', {}); }
+  function days() { return store.get(TIME_ATTACK_LAB ? 'ss_blocks_lab_days_v1' : 'ss_days', {}); }
   function dayRec(key) { return Object.assign({ best: 0, perf: 0, done: false, onTime: false, unlocked: false, played: false }, days()[key] || {}); }
-  function saveDay(key, rec) { const all = days(); all[key] = rec; store.set('ss_days', all); }
+  function saveDay(key, rec) { const all = days(); all[key] = rec; store.set(TIME_ATTACK_LAB ? 'ss_blocks_lab_days_v1' : 'ss_days', all); }
   function streakNow() {
     const all = days();
     let d = new Date(); d.setHours(12, 0, 0, 0);
@@ -1380,10 +1564,10 @@ window.Ads = (function () {
     if (state === 'menu') renderMenu();
   }
   function renderSaveStreak() {
-    const n = streakAtRisk();
+    const n = TIME_ATTACK_LAB ? 0 : streakAtRisk();
     document.querySelectorAll('[data-save-streak]').forEach((b) => {
       b.hidden = !n;
-      if (n) b.innerHTML = 'Save your ' + n + '-day streak<small>Missed yesterday · ' + adNote(true) + '</small>';
+      if (n) b.innerHTML = 'Save your ' + n + '-day streak<small>Missed yesterday<br>' + adNote(true) + '</small>';
     });
   }
   document.querySelectorAll('[data-save-streak]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); initAudio(); saveStreak(); }));
@@ -1542,7 +1726,275 @@ window.Ads = (function () {
     }
     return grainTex;
   }
-  function removeMesh(m) { world.remove(m); m.material.dispose(); if (m.userData.ownGeo) m.geometry.dispose(); }
+  function removeMesh(m) {
+    const engraving = m.userData.timeSurface;
+    if (engraving) { engraving.geometry.dispose(); engraving.material.dispose(); }
+    world.remove(m); m.material.dispose(); if (m.userData.ownGeo) m.geometry.dispose();
+  }
+
+  // Pastel Time Blocks: one tinted inset hourglass fixed to the physical top face.
+  // Shared textures; no text, circular frame or floating label.
+  let timeHourglassTexture = null, timeGrooveTexture = null;
+  function timeBlockTextures() {
+    if (timeHourglassTexture) return;
+    const face = document.createElement('canvas'); face.width = 160; face.height = 200;
+    const x = face.getContext('2d');
+    const hourglass = () => {
+      x.beginPath(); x.moveTo(31, 28); x.lineTo(129, 28); x.moveTo(31, 172); x.lineTo(129, 172);
+      x.moveTo(41, 31); x.bezierCurveTo(41, 91, 119, 109, 119, 169);
+      x.moveTo(119, 31); x.bezierCurveTo(119, 91, 41, 109, 41, 169); x.stroke();
+    };
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    // Inset-looking groove: a light lower lip, shaded upper edge and dark centre.
+    // The material tints this neutral texture with each block's own pastel colour.
+    x.save(); x.translate(1, 2); x.strokeStyle = 'rgba(255,255,255,0.65)'; x.lineWidth = 14; hourglass(); x.restore();
+    x.save(); x.translate(-1, -1); x.strokeStyle = 'rgba(18,18,18,0.5)'; x.lineWidth = 13; hourglass(); x.restore();
+    x.strokeStyle = '#393939'; x.lineWidth = 9; hourglass();
+    timeHourglassTexture = new THREE.CanvasTexture(face);
+    timeHourglassTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const groove = document.createElement('canvas'); groove.width = 160; groove.height = 200;
+    const g = groove.getContext('2d');
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 160, 200);
+    g.drawImage(face, 0, 0);
+    timeGrooveTexture = new THREE.CanvasTexture(groove);
+  }
+
+  function timeMarkPlacement(mp) {
+    // Start at the area centroid, not the bounding-box midpoint (different in triangles).
+    const [originX, originZ] = centroid(mp), scale = Math.sqrt(area(mp));
+    const insideRing = (ring, x, z) => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [ax, az] = ring[j], [bx, bz] = ring[i];
+        if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside;
+      }
+      return inside;
+    };
+    const clearance = (cx, cz) => {
+      if (!mp.some(p => insideRing(p[0], cx, cz) && !p.slice(1).some(r => insideRing(r, cx, cz)))) return 0;
+      let radius = scale * 0.35;
+      for (const polygon of mp) for (const ring of polygon) {
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [ax, az] = ring[j], [bx, bz] = ring[i], dx = bx - ax, dz = bz - az;
+          const length2 = dx * dx + dz * dz;
+          const t = length2 ? Math.max(0, Math.min(1, ((cx - ax) * dx + (cz - az) * dz) / length2)) : 0;
+          radius = Math.min(radius, Math.hypot(cx - ax - t * dx, cz - az - t * dz));
+        }
+      }
+      return radius;
+    };
+    let cx = originX, cz = originZ, radius = clearance(cx, cz);
+    // A heart's cleft lies close to its area centroid. Find room just below it,
+    // staying on the central screen axis; convex shapes keep their exact centroid.
+    if (radius < scale * 0.18) {
+      const projected = mp.flatMap(p => p[0].map(([x, z]) => -(x + z) * Math.SQRT1_2));
+      const height = Math.max(...projected) - Math.min(...projected);
+      for (const fraction of [0.08, 0.16, 0.24]) {
+        const shift = height * fraction * Math.SQRT1_2;
+        const candidate = clearance(originX + shift, originZ + shift);
+        if (candidate > radius * 1.12) { cx = originX + shift; cz = originZ + shift; radius = candidate; }
+      }
+    }
+    // Fit a larger rectangle to the actual outline instead of limiting it to an
+    // inscribed circle. This makes better use of the heart's broad central face.
+    // Preserve the glyph's physical aspect ratio and the block's local axes.
+    // The camera supplies all foreshortening; never stretch it back towards the viewer.
+    const landscape = runShape === 'heart';
+    const u = landscape ? [0, -1] : [1, 0], v = landscape ? [-1, 0] : [0, -1];
+    const dimensions = size => ({ width: size * 0.8, height: size });
+    let low = 0, high = scale * 0.65;
+    for (let i = 0; i < 12; i++) {
+      const size = (low + high) / 2, d = dimensions(size), ring = [];
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        ring.push([cx + sx * u[0] * d.width / 2 + sy * v[0] * d.height / 2,
+          cz + sx * u[1] * d.width / 2 + sy * v[1] * d.height / 2]);
+      }
+      ring.push(ring[0]);
+      const covered = area(PC.intersection(mp, [[ring]])), expected = d.width * d.height;
+      if (Math.abs(covered - expected) <= Math.max(1e-9, expected * 1e-6)) low = size; else high = size;
+    }
+    const size = low * 0.94;
+    return { cx, cz, radius, ...dimensions(size), landscape };
+  }
+  function timeBlockAppearance(mesh, bonus, mp) {
+    timeBlockTextures();
+    mesh.userData.timeBonus = bonus;
+    const mark = timeMarkPlacement(mp);
+    const surface = new THREE.Mesh(new THREE.PlaneGeometry(mark.width, mark.height),
+      new THREE.MeshPhongMaterial({ map: timeHourglassTexture, bumpMap: timeGrooveTexture, bumpScale: 0.018, shininess: 3, specular: 0x161616, color: mesh.material.color.clone().lerp(new THREE.Color(0xffffff), 0.1), transparent: true, depthWrite: false,
+        polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    // Lay the engraving along the same local X/Z axes as the block edges.
+    // Arrival translates the block without rotating its physical surface or mark.
+    surface.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      mark.landscape ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(1, 0, 0),
+      mark.landscape ? new THREE.Vector3(-1, 0, 0) : new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)));
+    surface.position.set(mark.cx, H / 2 + 0.009, mark.cz);
+    mesh.add(surface); mesh.userData.timeSurface = surface; mesh.userData.timeMark = mark;
+    mesh.userData.timeInk = surface.material.color.clone().multiplyScalar(57 / 255);
+  }
+
+  let blockRun = null; // Restore (Endless) and bomb (Daily) bookkeeping for the current run
+  const isBombFloor = (lvl) => lvl % 4 === 3; // Daily floors 3, 7, 11, 15 and so on, the same for everyone
+  const newBlockRun = () => ({ mode, repairReadyAt: 8, offers: 0, restores: 0, bombFloors: [], explosions: 0, lostFloors: 0, pending: null });
+  function planLabBlock(lvl, top) {
+    if (!blockRun) return null;
+    if (blockRun.pending?.floor === lvl) return blockRun.pending.kind;
+    let kind = null;
+    if (mode === 'endless' && lvl >= blockRun.repairReadyAt && top.area <= FULL_AREA() * 0.65) {
+      kind = 'repair'; blockRun.repairReadyAt = lvl + labRandomInt(12, 18); blockRun.offers++;
+    } else if (mode === 'daily' && isBombFloor(lvl) && !blockRun.bombFloors.includes(lvl)) {
+      kind = 'bomb'; blockRun.bombFloors.push(lvl); blockRun.offers++;
+    }
+    blockRun.pending = { floor: lvl, kind };
+    return kind;
+  }
+  const labBlockMaps = {};
+  function labBlockAppearance(mesh, kind, mp) {
+    // Reuse the established physical engraving placement, colour and disposal.
+    timeBlockAppearance(mesh, 0, mp);
+    if (!labBlockMaps[kind]) {
+      const face = document.createElement('canvas'); face.width = face.height = 200;
+      const c = face.getContext('2d'); c.lineCap = 'round'; c.lineJoin = 'round';
+      const path = () => {
+        c.beginPath();
+        if (kind === 'repair') {
+          // Four separated corner arrows, with a clear centre.
+          for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+            const x = 100 + sx * 68, y = 100 + sy * 68;
+            c.moveTo(100 + sx * 25, 100 + sy * 25); c.lineTo(x, y);
+            c.moveTo(x - sx * 32, y); c.lineTo(x, y); c.lineTo(x, y - sy * 32);
+          }
+          c.stroke();
+        } else {
+          // A1: round body, centred cap, short fuse and a distinct spark.
+          c.arc(100, 131, 51, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.roundRect(84, 69, 32, 20, 4); c.fill();
+          c.beginPath(); c.moveTo(100, 69); c.bezierCurveTo(98, 48, 119, 58, 118, 41); c.stroke();
+          c.beginPath();
+          for (let n = 0; n < 10; n++) {
+            const angle = -Math.PI / 2 + n * Math.PI / 5, radius = n % 2 ? 6 : 15;
+            const x = 120 + Math.cos(angle) * radius, y = 23 + Math.sin(angle) * radius;
+            if (n) c.lineTo(x, y); else c.moveTo(x, y);
+          }
+          c.closePath(); c.fill();
+        }
+      };
+      for (const [x, y, colour, width] of [[1, 2, 'rgba(255,255,255,.65)', 18], [-1, -1, 'rgba(18,18,18,.5)', 17], [0, 0, '#393939', 12]]) {
+        c.save(); c.translate(x, y); c.strokeStyle = c.fillStyle = colour; c.lineWidth = width; path(); c.restore();
+      }
+      if (kind === 'bomb') {
+        c.save(); c.globalCompositeOperation = 'destination-out'; c.lineWidth = 9;
+        c.beginPath(); c.arc(100, 131, 30, Math.PI * 1.06, Math.PI * 1.53); c.stroke(); c.restore();
+      }
+      const groove = document.createElement('canvas'); groove.width = face.width; groove.height = face.height;
+      const g = groove.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, groove.width, groove.height); g.drawImage(face, 0, 0);
+      // Cache the ink outline, including antialiased edges, rather than fitting
+      // transparent canvas corners on the three pointed/concave shapes.
+      const rgba = c.getImageData(0, 0, 200, 200).data, edges = [];
+      for (let y = 0; y < 200; y++) {
+        let first = 200, last = -1;
+        for (let x = 0; x < 200; x++) if (rgba[(y * 200 + x) * 4 + 3]) { first = Math.min(first, x); last = x; }
+        if (last < 0) continue;
+        for (const [x, row] of [[first, y], [last + 1, y], [last + 1, y + 1], [first, y + 1]]) edges.push([x / 200 - 0.5, 0.5 - row / 200]);
+      }
+      edges.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const turn = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+      const lower = [], upper = [];
+      for (const p of edges) { while (lower.length >= 2 && turn(lower.at(-2), lower.at(-1), p) <= 0) lower.pop(); lower.push(p); }
+      for (const p of edges.slice().reverse()) { while (upper.length >= 2 && turn(upper.at(-2), upper.at(-1), p) <= 0) upper.pop(); upper.push(p); }
+      const ink = lower.slice(0, -1).concat(upper.slice(0, -1));
+      labBlockMaps[kind] = { map: new THREE.CanvasTexture(face), bump: new THREE.CanvasTexture(groove), ink };
+    }
+    {
+      // Fit the selected square symbol to the polygon, without changing Time Blocks.
+      const surface = mesh.userData.timeSurface, mark = mesh.userData.timeMark;
+      let low = 0, high = Math.sqrt(area(mp)) * 0.94;
+      for (let n = 0; n < 12; n++) {
+        const width = (low + high) / 2, height = width;
+        const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => {
+          const p = new THREE.Vector3(x * width / 2, y * height / 2, 0).applyQuaternion(surface.quaternion);
+          return [mark.cx + p.x, mark.cz + p.z];
+        });
+        ring.push(ring[0]);
+        const expected = width * height, covered = area(PC.intersection(mp, [[ring]]));
+        if (Math.abs(covered - expected) <= Math.max(1e-9, expected * 1e-6)) low = width; else high = width;
+      }
+      mark.width = low * 0.94; mark.height = mark.width;
+      if (['heart', 'star', 'triangle'].includes(runShape)) {
+        const original = mark.width;
+        let min = original, max = original * (kind === 'bomb' ? 1.5 : 1.16);
+        for (let n = 0; n < 12; n++) {
+          const size = (min + max) / 2;
+          // A four-percent outline margin stays inside the physical top face.
+          const ring = labBlockMaps[kind].ink.map(([x, y]) => {
+            const p = new THREE.Vector3(x * size * 1.04, y * size * 1.04, 0).applyQuaternion(surface.quaternion);
+            return [mark.cx + p.x, mark.cz + p.z];
+          });
+          ring.push(ring[0]);
+          const expected = area([[ring]]), covered = area(PC.intersection(mp, [[ring]]));
+          if (Math.abs(covered - expected) <= Math.max(1e-9, expected * 1e-6)) min = size; else max = size;
+        }
+        mark.width = mark.height = min;
+      }
+      if (kind === 'bomb' && ['triangle', 'heart'].includes(runShape)) {
+        // Move towards the triangle's upper vertex, or up the heart's centreline.
+        // Keep the approved size; limit only the shift if the ink margin needs it.
+        const direction = runShape === 'triangle' ? [0, -1] : [-Math.SQRT1_2, -Math.SQRT1_2];
+        let min = 0, max = Math.sqrt(area(mp)) * 0.06;
+        for (let n = 0; n < 12; n++) {
+          const shift = (min + max) / 2;
+          const ring = labBlockMaps[kind].ink.map(([x, y]) => {
+            const p = new THREE.Vector3(x * mark.width * 1.04, y * mark.height * 1.04, 0).applyQuaternion(surface.quaternion);
+            return [mark.cx + p.x + direction[0] * shift, mark.cz + p.z + direction[1] * shift];
+          });
+          ring.push(ring[0]);
+          const expected = area([[ring]]), covered = area(PC.intersection(mp, [[ring]]));
+          if (Math.abs(covered - expected) <= Math.max(1e-9, expected * 1e-6)) min = shift; else max = shift;
+        }
+        mark.cx += direction[0] * min; mark.cz += direction[1] * min;
+        surface.position.set(mark.cx, H / 2 + 0.009, mark.cz);
+      }
+      surface.geometry.dispose(); surface.geometry = new THREE.PlaneGeometry(mark.width, mark.height);
+    }
+    const material = mesh.userData.timeSurface.material;
+    material.map = labBlockMaps[kind].map; material.bumpMap = labBlockMaps[kind].bump; material.needsUpdate = true;
+    mesh.userData.labKind = kind;
+  }
+  function explodeLabBlock(m, dropped, sign) {
+    const removed = [], narrow = topLayer(), floorsBefore = stack.length; // narrow: the footprint being built on
+    addDebris(dropped, m.lvl * H, colorAt(m.lvl), m.axis, sign);
+    for (let n = 0; n < 2 && stack.length > 1; n++) {
+      const layer = stack.pop(); removed.push(layer.mesh);
+      addDebris(layer.mp, layer.mesh.position.y, layer.mesh.material.color, m.axis, n ? -sign : sign);
+      if (layer.perfect) perfects--;
+      removeMesh(layer.mesh);
+    }
+    // The blast never widens the tower: a wider floor underneath is trimmed to the footprint just lost.
+    if (narrow.area < topLayer().area - 1e-6) removed.push(trimTop(narrow.mp, m.axis, sign));
+    grows = grows.filter(g => !removed.includes(g.mesh));
+    for (const ring of rings) removeMesh(ring.mesh);
+    rings = [];
+    const lost = floorsBefore - stack.length;
+    blockRun.explosions++; blockRun.lostFloors += lost;
+    combo = 0; score = stack.length - 1;
+    scoreEl.textContent = perfects; lastPips = perfects; updateSub(); setBg(score);
+    showPopup('Boom!', 1100, '-' + lost + (lost === 1 ? ' floor' : ' floors'), false, 'boom');
+    tone(80, 0.3, 'sawtooth', 0.12); buzz([30, 30, 40], 'slice');
+    spawnMoving();
+  }
+
+  // Replaces the top floor with a smaller footprint; the cut part falls away. Returns the old mesh.
+  function trimTop(mp, axis, sign) {
+    const i = stack.length - 1, old = stack[i], { labKind, timeBonus } = old.mesh.userData;
+    addDebris(clip('difference', old.mp, mp), old.mesh.position.y, old.mesh.material.color, axis, sign);
+    removeMesh(old.mesh);
+    const layer = addLayer(mp, i);
+    layer.perfect = old.perfect;
+    if (labKind) labBlockAppearance(layer.mesh, labKind, translate(layer.mp, -layer.cx, -layer.cz));
+    else if (timeBonus) timeBlockAppearance(layer.mesh, timeBonus, translate(layer.mp, -layer.cx, -layer.cz));
+    stack[i] = layer;
+    return old.mesh;
+  }
 
   // ---------- game state ----------
   let state = 'menu';
@@ -1707,14 +2159,19 @@ window.Ads = (function () {
 
   function reset() {
     cancelResultCelebration(); resultCelebrated = false;
-    clearTimeout(popupTimer); popupPriorityUntil = 0; popupEl.classList.remove('show', 'gold', 'streak');
+    clearTimeout(popupTimer); popupPriorityUntil = 0; popupEl.classList.remove('show', 'gold', 'streak', 'mint', 'boom', 'note');
+    setCue(null);
     while (world.children.length) removeMesh(world.children[0]);
     stack = []; debris = []; rings = []; moving = null;
     score = 0; combo = 0; perfects = 0; bestChain = 0; continued = false; dailyJustDone = false; newlyUnlocked = null;
     if (mode === 'daily') { runDate = runDate || dayKey(); pinDayShape(runDate); dcfg = dailyConfig(runDate); runShape = dcfg.shape; hueBase = dcfg.hue; dailyAlready = dayRec(runDate).done; }
     else { dcfg = null; runShape = shape; hueBase = coldStart ? 205 : SHAPE_HUE[shape] + (Math.random() - 0.5) * 50; }
-    timeLeft = TIME_START;
-    runBest = mode === 'daily' ? dayRec(runDate).best : bestOf(mode, runShape);
+    timeRun = mode === 'time' && !tut ? { ...(TIME_ATTACK_LAB ? labSettings : { seconds: TIME_START, bonus: String(TIME_BONUS) }),
+      elapsed: 0, earned: 0, timeHits: 0, timeMisses: 0, continued: false,
+      nextTimeFloor: labRandomInt(...TIME_BLOCKS.normal.first), lastTimeFloor: -1, timeChain: 0, assistReadyAt: 0, assists: 0, pending: null } : null;
+    blockRun = !tut && mode !== 'time' ? newBlockRun() : null;
+    timeLeft = timeRun ? timeRun.seconds : TIME_START;
+    runBest = TIME_ATTACK_LAB && timeRun ? store.get(labBestKey(runShape, timeRun), 0) : mode === 'daily' ? dayRec(runDate).best : bestOf(mode, runShape);
     bestBeaten = false; grows = [];
     const first = regular(runShape, runShape === 'square' ? START_AREA : START_AREA * 0.86, 0, 0);
     // The base column has the same outline as the shape being played.
@@ -1733,11 +2190,51 @@ window.Ads = (function () {
     const local = translate(top.mp, -top.cx, -top.cz);
     moving = { axis, local, lvl, off: -RANGE, dir: 1 };
     moving.mesh = meshFor(local, 0, 0, colorAt(lvl));
+    moving.timeBonus = planTimeBlock(lvl);
+    if (moving.timeBonus) timeBlockAppearance(moving.mesh, moving.timeBonus, local);
+    moving.labKind = planLabBlock(lvl, top);
+    if (moving.labKind) labBlockAppearance(moving.mesh, moving.labKind, local);
+    setCue(tut ? null : teachCue(moving.timeBonus ? 'time' : moving.labKind));
     moving.mesh.position.set(top.cx + (axis === 'x' ? moving.off : 0), lvl * H, top.cz + (axis === 'z' ? moving.off : 0));
     updateSub();
   }
 
   const speed = () => tut ? 3.2 : Math.min(4 + score * 0.14, 11.5);
+
+  const CUES = {
+    time: ['+' + TIME_BONUS + ' seconds', 'Land it Perfect', '<path d="M6 3h12M6 21h12M7.5 3c0 7.7 9 10.3 9 18M16.5 3c0 7.7-9 10.3-9 18"/>'],
+    repair: ['Wider tower', 'Land it Perfect', '<path d="M9 9 4 4v5m0-5h5m6 5 5-5v5m0-5h-5M9 15l-5 5v-5m0 5h5m6-5 5 5v-5m0 5h-5"/>'],
+    bomb: ['Bomb!', 'Perfect or lose 2 floors', '<circle cx="10" cy="14.5" r="6.5" fill="currentColor"/><path d="M15 9.5l2.5-2.5c1-1 2.2-1 3 .2M19 3.5v1.2M22 6.5h-1.2"/>']
+  };
+  function setCue(kind) {
+    const el = $('cue');
+    el.classList.toggle('show', !!kind);
+    if (!kind) return;
+    const [title, line, art] = CUES[kind];
+    // In the tuning build the bonus is configurable.
+    el.querySelector('b').textContent = kind === 'time' && moving ? '+' + moving.timeBonus + ' seconds' : title;
+    el.querySelector('span').textContent = line;
+    el.querySelector('svg').innerHTML = '<g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' + art + '</g>';
+    el.dataset.kind = kind;
+  }
+  // Each special block explains itself the first few times it arrives; after that its engraving is enough.
+  const CUE_TIMES = 3;
+  function teachCue(kind) {
+    if (!kind) return null;
+    const key = 'ss_cue_' + kind, seen = store.get(key, 0) || 0;
+    if (seen >= CUE_TIMES) return null;
+    store.set(key, seen + 1);
+    return kind;
+  }
+  // The clock pops gold when a Time Block pays out.
+  function flashTimer() {
+    if (reduceMotion) return;
+    $('sub').animate([
+      { transform: 'scale(1.3)', background: '#ffd166', color: '#1d2236' },
+      { transform: 'scale(1.1)', background: '#ffd166', color: '#1d2236', offset: 0.55 },
+      { transform: 'scale(1)' }
+    ], { duration: 900, easing: 'ease-out' });
+  }
 
   function addDebris(mp, y, color, axis, sign) {
     if (!mp.length) return;
@@ -1777,7 +2274,14 @@ window.Ads = (function () {
     removeMesh(m.mesh);
     moving = null;
 
-    let placed, grewFrom = 0, maxed = false;
+    if (m.labKind === 'bomb' && Math.abs(m.off) >= PERFECT) {
+      const hit = clip('intersection', top.mp, dropped);
+      if (hit.length && area(hit) >= 0.03) return explodeLabBlock(m, dropped, sign);
+      combo = 0; // a bomb that misses the tower ends the run like any other block
+      addDebris(dropped, y, color, m.axis, sign);
+      return gameOver('miss');
+    }
+    let placed, grewFrom = 0, maxed = false, restored = false;
     if (Math.abs(m.off) < (tut ? tut.tol : PERFECT)) {
       combo++; perfects++; bestChain = Math.max(bestChain, combo);
       placed = top.mp;
@@ -1788,16 +2292,29 @@ window.Ads = (function () {
         placed = runShape === 'square' ? widenRect(top, grown) : regular(runShape, grown, top.cx, top.cz);
         grewFrom = top.area;
       }
+      if (m.labKind === 'repair') {
+        const target = Math.min(FULL_AREA(), Math.max(area(placed), top.area + FULL_AREA() * 0.25));
+        placed = runShape === 'square' ? widenRect(top, target) : regular(runShape, target, top.cx, top.cz);
+        grewFrom = top.area; restored = true; blockRun.restores++;
+      }
       const label = combo > 1 ? 'Perfect ×' + combo : 'Perfect';
-      const extra = [grewFrom ? 'Grow!' : maxed ? 'Full size!' : '', mode === 'time' ? '+' + TIME_BONUS + ' seconds' : ''].filter(Boolean);
-      if (mode === 'time') timeLeft += TIME_BONUS;
-      showPopup(label, 0, extra, false, combo > 1 ? 'streak' : '');
+      const bonus = timeRun ? m.timeBonus || 0 : 0;
+      // One line under "Perfect": the special block's reward, otherwise what happened to the tower.
+      const extra = restored ? 'Restored!' : m.labKind === 'bomb' ? 'Defused!'
+        : bonus ? '+' + bonus + (bonus === 1 ? ' second' : ' seconds') : grewFrom ? 'Grow!' : maxed ? 'Full size!' : '';
+      if (bonus) {
+        timeLeft += bonus;
+        timeRun.earned += bonus; timeRun.timeHits++;
+        updateSub(); flashTimer();
+      }
+      showPopup(label, 0, extra, false, restored || m.labKind === 'bomb' ? 'mint' : combo > 1 ? 'streak' : '');
       addRing(placed, y);
       if (maxed) { lessonTimeout(() => addRing(placed, y), 120); lessonTimeout(() => tone(1568, 0.25, 'sine', 0.1), 90); }
       tone(440 * Math.pow(2, (Math.min(combo - 1, 12) * 2) / 12), 0.22, 'sine', 0.18);
       buzz(10, mode === 'daily' && !tut ? 'pip' : 'perfect');
     } else {
       combo = 0;
+      if (timeRun && m.timeBonus) timeRun.timeMisses++;
       const overlap = clip('intersection', top.mp, dropped);
       if (!overlap.length || area(overlap) < 0.03) {
         addDebris(dropped, y, color, m.axis, sign);
@@ -1824,6 +2341,9 @@ window.Ads = (function () {
     }
 
     const layer = addLayer(placed, lvl);
+    layer.perfect = Math.abs(m.off) < (tut ? tut.tol : PERFECT);
+    if (m.labKind) labBlockAppearance(layer.mesh, m.labKind, translate(placed, -layer.cx, -layer.cz));
+    if (m.timeBonus) timeBlockAppearance(layer.mesh, m.timeBonus, translate(placed, -layer.cx, -layer.cz));
     stack.push(layer);
     if (grewFrom) growIn(layer, grewFrom);
     else if (maxed && !reduceMotion) grows.push({ mesh: layer.mesh, s0: 0.97, t: 0, delay: 0, glow: true, dur: 0.55 }); // gold flash and a small pop on a full-size perfect
@@ -1857,7 +2377,7 @@ window.Ads = (function () {
     const el = $('bestTag');
     if (mode === 'daily' && dcfg && !tut) {
       el.classList.remove('new');
-      el.textContent = 'of ' + dcfg.goal.n + ' perfect drops';
+      el.textContent = 'of ' + dcfg.goal.n + (TIME_ATTACK_LAB ? ' Perfect floors' : ' perfect drops');
       el.hidden = state !== 'playing';
       return;
     }
@@ -1895,12 +2415,36 @@ window.Ads = (function () {
     rings.push({ mesh, t: 0 });
   }
 
+  // Special blocks and the Perfect flash first appear in the middle of a run. Drawing them once at
+  // launch prepares their textures and GPU programs ahead of time. The materials are kept, so
+  // Three.js does not discard the programs between runs; otherwise the moving block freezes briefly.
+  let warmEffectsKept = null;
+  function warmEffects() {
+    const base = stack[0], local = translate(base.mp, -base.cx, -base.cz);
+    const group = new THREE.Group();
+    for (const kind of ['time', 'repair', 'bomb']) {
+      const mesh = meshFor(local, 0, 0, 0xffffff);
+      if (kind === 'time') timeBlockAppearance(mesh, 0, local); else labBlockAppearance(mesh, kind, local);
+      group.add(mesh); // moves it out of the world, which reset() empties
+    }
+    addRing(local, 0); group.add(rings.pop().mesh);
+    group.scale.setScalar(0.001);
+    group.traverse((o) => { o.frustumCulled = false; });
+    scene.add(group);
+    renderer.render(scene, camera);
+    scene.remove(group);
+    warmEffectsKept = group;
+  }
+
   let popupTimer, popupPriorityUntil = 0;
   function showPopup(text, ms, sub, priority = false, emphasis = '') {
     if (!priority && Date.now() < popupPriorityUntil) return;
     if (priority) popupPriorityUntil = Date.now() + ms;
     popupEl.classList.toggle('gold', emphasis === 'milestone');
     popupEl.classList.toggle('streak', emphasis === 'streak');
+    popupEl.classList.toggle('mint', emphasis === 'mint');
+    popupEl.classList.toggle('boom', emphasis === 'boom');
+    popupEl.classList.toggle('note', emphasis === 'note');
     popupEl.textContent = text;
     [].concat(sub || []).forEach((t) => { const s2 = document.createElement('small'); s2.textContent = t; popupEl.append(s2); });
     popupEl.classList.add('show');
@@ -1932,14 +2476,14 @@ window.Ads = (function () {
       return;
     } else {
       const next = SHAPES[SHAPES.indexOf(runShape) + 1];
-      sub.textContent = next && !isUnlocked(next) && score < UNLOCK.endless[next] ? SHAPE_NAMES[next] + ' unlocks at ' + UNLOCK.endless[next] : '';
+      sub.textContent = TIME_ATTACK_LAB ? '' : next && !isUnlocked(next) && score < UNLOCK.endless[next] ? SHAPE_NAMES[next] + ' unlocks at ' + UNLOCK.endless[next] : '';
     }
     sub.hidden = state !== 'playing' || !sub.textContent || !!tut;
   }
 
   // ---------- unlocks ----------
   function checkUnlock(catchUp = false) {
-    if ((tutorialRun && tutorialRun.practice) || trialRun || (mode !== 'endless' && mode !== 'time')) return;
+    if (TIME_ATTACK_LAB || (tutorialRun && tutorialRun.practice) || trialRun || (mode !== 'endless' && mode !== 'time')) return;
     const next = SHAPES[SHAPES.indexOf(runShape) + 1];
     if (!next || (catchUp ? score < UNLOCK[mode][next] : score !== UNLOCK[mode][next])) return;
     if (!isUnlocked(next)) {
@@ -1968,7 +2512,7 @@ window.Ads = (function () {
     gamesPlayed++;
     state = 'over';
     overAt = performance.now();
-    $('sub').hidden = true; $('bestTag').hidden = true;
+    $('sub').hidden = true; $('bestTag').hidden = true; setCue(null);
     // the finale: the tower takes a full victory turn under the confetti
     spin = { from: world.rotation.y, to: world.rotation.y + Math.PI * 2, t: 0, dur: 1.4 };
     celebrate(true); setTimeout(() => celebrate(true), 500);
@@ -2088,6 +2632,14 @@ window.Ads = (function () {
   const shapeBtns = document.querySelectorAll('.shape');
   const segBtns = document.querySelectorAll('.seg-btn');
   const pageEl = (m) => document.querySelector('.page[data-page="' + m + '"]');
+  function sizeMenuPage() {
+    const page = pageEl(mode), viewport = $('pages');
+    // A hidden menu has no measurable content; renderMenu runs again when reopened.
+    if (page.offsetHeight) viewport.style.height = Math.ceil(page.getBoundingClientRect().height) + 'px';
+  }
+  // Re-measure after font loading, width changes or dynamic Daily/purchase text.
+  const menuPageObserver = new ResizeObserver(sizeMenuPage);
+  MODE_ORDER.forEach(m => menuPageObserver.observe(pageEl(m)));
   // Continue and past days are free with Remove Ads; unlocks always offer an (optional) ad.
   const adNote = (free) => (free && window.Store && window.Store.noAds()) ? 'Ad-free' : 'Watch a short ad';
   let dailySelection = dayKey();
@@ -2098,11 +2650,11 @@ window.Ads = (function () {
   }
   function dayStatus(rec) {
     return rec.done ? (rec.onTime || rec.saved ? 'Complete' : 'Complete late')
-      : rec.saved ? 'Streak protected · challenge available' : rec.played ? 'Played · not completed' : 'Not played';
+      : rec.saved ? 'Streak protected, challenge open' : rec.played ? 'Played, not completed' : 'Not played';
   }
   function dayPlayLabel(key, rec) {
     if (key > dayKey()) return 'Available ' + fmtDay(key);
-    if (key < dayKey() && !rec.unlocked && !rec.played && !(window.Store && window.Store.noAds())) return 'Unlock · watch an ad';
+    if (key < dayKey() && !rec.unlocked && !rec.played && !(window.Store && window.Store.noAds())) return 'Unlock: watch an ad';
     return rec.done ? 'Play again' : key === dayKey() ? 'Play today' : 'Play this day';
   }
 
@@ -2133,6 +2685,8 @@ window.Ads = (function () {
   }
 
   function renderMenu() {
+    renderLabControls();
+    $('timeTip').hidden = TIME_ATTACK_LAB || !isUnlocked(shape); // a locked shape already has enough to read
     $('track').style.transform = 'translateX(' + (-MODE_ORDER.indexOf(mode) * 100) + '%)';
     segBtns.forEach((b) => {
       const m = b.dataset.mode, un = modeUnlocked(m);
@@ -2148,7 +2702,7 @@ window.Ads = (function () {
       page.setAttribute('aria-hidden', String(!current));
     });
     shapeBtns.forEach((b) => {
-      const s = b.dataset.shape, un = isUnlocked(s);
+      const s = b.dataset.shape, un = isUnlocked(s) || (TIME_ATTACK_LAB && b.closest('[data-page]').dataset.page === 'time');
       b.classList.toggle('locked', !un);
       b.querySelector('.lock').style.display = un ? 'none' : '';
       b.setAttribute('aria-checked', String(s === shape));
@@ -2165,8 +2719,8 @@ window.Ads = (function () {
         $('dailyDate').textContent = fmtDay(key);
         $('dailyKicker').textContent = key === dayKey() ? "Today's shape" : key > dayKey() ? 'Upcoming shape' : 'Past challenge';
         $('dailyGlyph').setAttribute('d', glyphPath(cfg.shape));
-        $('dailyShape').textContent = SHAPE_NAMES[cfg.shape] + (isUnlocked(cfg.shape) ? '' : ' · preview');
-        $('dailyGoal').textContent = rec.done ? dayStatus(rec) : rec.saved ? 'Streak protected · ' + goalText(cfg) : goalText(cfg);
+        $('dailyShape').textContent = SHAPE_NAMES[cfg.shape] + (isUnlocked(cfg.shape) ? '' : ' (preview)');
+        $('dailyGoal').textContent = rec.done ? dayStatus(rec) : rec.saved ? 'Streak protected. ' + goalText(cfg) : goalText(cfg);
         $('dailyStreak').textContent = 'Streak ' + st;
         $('dailyStreak').dataset.tier = String([30, 14, 7, 3].find(n => st >= n) || 1);
         $('dailyStreak').setAttribute('aria-label', st + '-day streak');
@@ -2178,6 +2732,19 @@ window.Ads = (function () {
         return;
       }
       const label = page.querySelector('[data-best-label]'), big = page.querySelector('[data-best]'), sub = page.querySelector('[data-best-sub]');
+      if (TIME_ATTACK_LAB && m === 'endless') {
+        label.textContent = 'Lab best'; big.textContent = bestOf(m, shape); sub.hidden = true;
+        page.querySelector('[data-buy-all]').hidden = true; play.textContent = 'Play trial'; return;
+      }
+      if (TIME_ATTACK_LAB && m === 'time') {
+        label.textContent = 'Lab best (' + labSettings.seconds + 's)';
+        big.textContent = store.get(labBestKey(shape), 0);
+        sub.textContent = labBonusName(labSettings.bonus);
+        sub.hidden = false;
+        page.querySelector('[data-buy-all]').hidden = true;
+        play.textContent = 'Play trial';
+        return;
+      }
       if (!isUnlocked(shape)) {
         const prev = prevShape(shape);
         label.textContent = 'Locked';
@@ -2185,13 +2752,13 @@ window.Ads = (function () {
         sub.textContent = 'Score ' + UNLOCK[m][shape] + ' with ' + SHAPE_NAMES[prev] + ' to unlock';
         sub.hidden = false;
         page.querySelector('[data-buy-all]').hidden = false;
-        page.querySelector('[data-buy-all]').textContent = 'Unlock all shapes · ' + (window.Store ? window.Store.price('allShapes') : '$1.99');
-        play.innerHTML = 'Try ' + SHAPE_NAMES[shape] + '<small>One run · ' + adNote() + '</small>';
+        page.querySelector('[data-buy-all]').textContent = 'Unlock all shapes (' + (window.Store ? window.Store.price('allShapes') : '$1.99') + ')';
+        play.innerHTML = 'Try ' + SHAPE_NAMES[shape] + '<small>One run<br>' + adNote() + '</small>';
       } else {
-        label.textContent = m === 'time' ? 'Best in 60 seconds' : 'Best';
+        label.textContent = m === 'time' ? 'Best in ' + TIME_START + ' seconds' : 'Best';
         big.textContent = bestOf(m, shape);
         const next = SHAPES[SHAPES.indexOf(shape) + 1];
-        sub.textContent = next && !isUnlocked(next) ? 'Score ' + UNLOCK[m][next] + ' to unlock ' + SHAPE_NAMES[next] : '';
+        sub.textContent = TIME_ATTACK_LAB ? '' : next && !isUnlocked(next) ? 'Score ' + UNLOCK[m][next] + ' to unlock ' + SHAPE_NAMES[next] : '';
         sub.hidden = !sub.textContent;
         page.querySelector('[data-buy-all]').hidden = true;
         play.textContent = 'Play';
@@ -2199,7 +2766,8 @@ window.Ads = (function () {
     });
     renderStoreLinks();
     syncCarousels();
-    if (state === 'menu' && mode === 'daily' && modeUnlocked('daily') && !tut && !store.get('ss_intro_daily', 0)) showIntro('daily');
+    sizeMenuPage();
+    if (!TIME_ATTACK_LAB && state === 'menu' && mode === 'daily' && modeUnlocked('daily') && !tut && !store.get('ss_intro_daily', 0)) showIntro('daily');
   }
 
   // ---------- one-time intros (first visit to a mode) ----------
@@ -2374,7 +2942,7 @@ window.Ads = (function () {
   window.addEventListener('resize', () => syncCarousels());
   function renderStoreLinks() {
     const st = window.Store, owned = st && st.noAds();
-    $('noAdsBtn').textContent = owned ? 'Ad-free ✓' : 'Remove ads · ' + (st ? st.price() : '$3.99');
+    $('noAdsBtn').textContent = owned ? 'Ad-free ✓' : 'Remove ads (' + (st ? st.price() : '$3.99') + ')';
     $('noAdsBtn').classList.toggle('owned', !!owned);
     $('noAdsBtn').disabled = !!owned;
     $('noAdsBtn').style.textDecoration = owned ? 'none' : '';
@@ -2495,8 +3063,8 @@ window.Ads = (function () {
     $('calGrid').querySelectorAll('.day').forEach((b) => b.addEventListener('click', () => { calSel = b.dataset.day; renderCalendar(); }));
     // selected day
     const cfg = dailyConfig(calSel), rec = dayRec(calSel), isToday = calSel === max;
-    $('calDayTitle').textContent = (isToday ? 'Today · ' : '') + fmtDay(calSel, { weekday: 'long', month: 'short', day: 'numeric' });
-    $('calDayGoal').textContent = SHAPE_NAMES[cfg.shape] + ' · ' + goalText(cfg);
+    $('calDayTitle').textContent = (isToday ? 'Today, ' : '') + fmtDay(calSel, { weekday: 'long', month: 'short', day: 'numeric' });
+    $('calDayGoal').textContent = SHAPE_NAMES[cfg.shape] + ': ' + goalText(cfg);
     $('calDayStatus').textContent = rec.done || rec.saved ? dayStatus(rec)
       : rec.played ? 'Best ' + Math.min(rec.perf, cfg.goal.n) + ' / ' + cfg.goal.n + ' perfect drops'
       : isToday ? 'Not played yet' : 'Not played';
@@ -2508,7 +3076,7 @@ window.Ads = (function () {
     const stillSelected = () => source === 'calendar' ? !$('calendar').hidden && calSel === requestedDay
       : state === 'menu' && mode === 'daily' && dailySelection === requestedDay;
     const rec = dayRec(requestedDay), isToday = requestedDay === dayKey();
-    if (!isToday && !rec.unlocked && !rec.played && !(window.Store && window.Store.noAds())) {
+    if (!TIME_ATTACK_LAB && !isToday && !rec.unlocked && !rec.played && !(window.Store && window.Store.noAds())) {
       if (!(await rewarded(true))) return;
       const current = dayRec(requestedDay); current.unlocked = true; saveDay(requestedDay, current);
     }
@@ -2652,7 +3220,7 @@ window.Ads = (function () {
     try { ok = await window.Ads.showRewarded({ free: !!free }); } catch (e) { ok = false; }
     if (explain) { $('privacySetup').hidden = true; $('privacySetup').textContent = 'Setting up privacy choices…'; }
     busy = false;
-    if (!ok) showPopup('No ad available right now. Try again in a moment.', 2200);
+    if (!ok) showPopup('No ad available right now. Try again in a moment.', 2600, null, false, 'note');
     return ok;
   }
   async function onPlay() {
@@ -2660,6 +3228,7 @@ window.Ads = (function () {
     const p = pageEl(mode).querySelector('[data-picker]');
     if (p && (p._gesture || p._drag)) return; // only an unresolved held gesture waits
     finishMenuSelection();
+    if (TIME_ATTACK_LAB) { trialRun = false; if (mode === 'daily') runDate = dailySelection; start(); return; }
     if (!modeUnlocked(mode)) {
       if (await rewarded()) { unlockMode(mode); showPopup(MODES[mode] + ' unlocked!', 1400); celebrate(false); }
       renderMenu();
@@ -2676,15 +3245,20 @@ window.Ads = (function () {
     start();
   }
 
-  function modeLabel() { return mode === 'daily' ? 'Daily · ' + fmtDay(runDate) + ' · ' + SHAPE_NAMES[runShape] : SHAPE_NAMES[runShape] + ' · ' + MODES[mode]; }
+  // Results headline: the shape's outline stands in for its name.
+  function setResultHead(title) {
+    $('overGlyph').setAttribute('d', glyphPath(runShape));
+    $('overTitle').textContent = title;
+    $('overMode').setAttribute('aria-label', title + ', ' + SHAPE_NAMES[runShape]);
+  }
 
   function gameOver(reason) {
     if (tut) return tutGameOver();
     hideCoach();
     // Gameplay milestones must not linger as dark badges over Continue or final results.
-    clearTimeout(popupTimer); popupPriorityUntil = 0; popupEl.classList.remove('show', 'gold', 'streak');
+    clearTimeout(popupTimer); popupPriorityUntil = 0; popupEl.classList.remove('show', 'gold', 'streak', 'mint', 'boom', 'note');
     state = 'over';
-    $('hint').hidden = true; hideTip(); $('bestTag').hidden = true;
+    $('hint').hidden = true; hideTip(); $('bestTag').hidden = true; setCue(null);
     overAt = performance.now();
     if (moving) {
       const top = topLayer(), m = moving;
@@ -2693,6 +3267,28 @@ window.Ads = (function () {
     }
     tone(110, 0.5, 'sawtooth', 0.12);
     buzz([30, 40, 60], 'over');
+    if (TIME_ATTACK_LAB && timeRun) {
+      const ended = timeRun;
+      const previous = store.get(labBestKey(runShape, ended), 0), best = Math.max(previous, score);
+      store.set(labBestKey(runShape, ended), best);
+      ended.result = { seconds: ended.seconds, bonus: ended.bonus, shape: runShape, score, reason,
+        elapsed: ended.elapsed, remaining: Math.max(0, timeLeft), earned: ended.earned,
+        perfects, timeHits: ended.timeHits, timeMisses: ended.timeMisses, assists: ended.assists };
+      store.set('ss_time_lab_runs_v2', [...labHistory(), ended.result].slice(-20));
+      setTimeout(() => { if (state === 'over' && timeRun === ended) showResults(reason, score > previous, best, []); }, 650);
+      return;
+    }
+    if (TIME_ATTACK_LAB && blockRun) {
+      let best;
+      if (mode === 'daily') {
+        const rec = dayRec(runDate); rec.best = Math.max(rec.best, score); rec.perf = Math.max(rec.perf, perfects); rec.played = true;
+        saveDay(runDate, rec); best = rec.best;
+      } else {
+        best = Math.max(runBest, score); store.set('ss_blocks_lab_best_v1_' + runShape, best);
+      }
+      setTimeout(() => { if (state === 'over') showResults(reason, score > runBest, best, []); }, 650);
+      return;
+    }
     const practice = tutorialRun && tutorialRun.practice;
     if (!practice && store.get('ss_help_reveal', '') === 'armed') store.set('ss_help_reveal', 'pending');
     if (!practice) gamesPlayed++;
@@ -2720,26 +3316,38 @@ window.Ads = (function () {
 
   function showResults(reason, isNew, best, opened) {
     finishAnalyticsRun(false, dailyJustDone);
+    const labTime = TIME_ATTACK_LAB && timeRun;
+    $('timeLabResult').hidden = !labTime;
+    $('bestLabel').textContent = labTime ? 'Lab best' : 'Best';
+    setCue(null);
     {
-      $('overMode').textContent = mode === 'time' && reason === 'time' ? "Time's up · " + SHAPE_NAMES[runShape] : modeLabel();
+      setResultHead(mode === 'daily' ? 'Daily, ' + fmtDay(runDate, { month: 'short', day: 'numeric' })
+        : mode === 'time' && reason === 'time' ? "Time's up" : MODES[mode]);
       $('finalScore').textContent = score;
       $('finalBest').textContent = best;
       $('newBest').hidden = !(isNew && shouldShowNewBest());
+      $('timeEarned').hidden = !(timeRun && !labTime && timeRun.earned > 0);
+      if (timeRun) $('timeEarned').querySelector('span').textContent = '+' + timeRun.earned + ' seconds earned';
       const og = $('overGoal'), rec = mode === 'daily' ? dayRec(runDate) : null;
       $('celebrate').hidden = !dailyJustDone;
       const daily = mode === 'daily';
       $('overStats').hidden = daily;
       $('dailyBig').hidden = !daily;
-      if (daily) { $('dailyCount').textContent = Math.min(perfects, dcfg.goal.n) + ' / ' + dcfg.goal.n; $('newBest').hidden = true; }
+      if (daily) {
+        const done = Math.min(perfects, dcfg.goal.n);
+        $('dailyCount').textContent = done + ' / ' + dcfg.goal.n; $('newBest').hidden = true;
+        $('dailyPips').replaceChildren(...Array.from({ length: dcfg.goal.n }, (_, i) => { const pip = document.createElement('i'); if (i < done) pip.className = 'on'; return pip; }));
+      }
       if (dailyJustDone) {
         const today = runDate === dayKey(), st = streakNow();
         $('celebrateTitle').textContent = dailyAlready ? 'Done again!' : today ? 'Day complete!' : fmtDay(runDate) + ' complete!';
-        $('celebrateSub').textContent = dailyAlready ? 'Already on your calendar' : today ? st + '-day streak · see you tomorrow' : 'Stamped on your calendar';
+        $('celebrateSub').textContent = dailyAlready ? 'Already on your calendar' : today ? st + '-day streak' : 'Stamped on your calendar';
       }
       if (daily && !dailyJustDone) {
         const left = dcfg.goal.n - perfects;
-        og.textContent = rec.done ? 'Already complete · practice run' : left <= 2 ? 'So close! ' + left + ' to go' : 'Land ' + dcfg.goal.n + ' perfect drops';
-        og.hidden = false;
+        // The count and pips already show the goal; add words only when they say something new.
+        og.textContent = rec.done ? 'Already complete' : left <= 2 ? 'So close! ' + left + ' to go' : '';
+        og.hidden = !og.textContent;
       } else og.hidden = true;
       $('againBtn').hidden = !!dailyJustDone;
       $('calMainBtn').hidden = !dailyJustDone;
@@ -2749,8 +3357,8 @@ window.Ads = (function () {
       const fresh = newlyUnlocked && !dailyJustDone;
       const trial = trialRun && !(window.Store && window.Store.allShapes()) && !isUnlocked(runShape);
       $('trialBuyBtn').hidden = !trial;
-      $('finalBest').parentElement.hidden = trial; // a trial run keeps no best
-      if (trial) $('trialBuyBtn').textContent = 'Unlock all shapes · ' + (window.Store ? window.Store.price('allShapes') : '$1.99');
+      $('finalBest').parentElement.hidden = trial || !$('newBest').hidden; // trials keep no best; a new best is the score
+      if (trial) { $('trialBuyBtn').textContent = 'Unlock all shapes (' + (window.Store ? window.Store.price('allShapes') : '$1.99') + ')'; $('finalBest').parentElement.hidden = true; }
       $('unlockCard').hidden = !fresh;
       $('tryNewBtn').hidden = !fresh;
       $('againBtn').classList.toggle('primary', !fresh);
@@ -2766,7 +3374,7 @@ window.Ads = (function () {
         $('newBest').hidden = true;
       } else $('againBtn').textContent = mode === 'daily' ? 'Try again' : 'Play again';
       $('overMode').hidden = dailyJustDone || fresh;
-      if (trial) $('overMode').textContent = 'Trial run · ' + SHAPE_NAMES[runShape];
+      if (trial) setResultHead('Trial run');
       const notes = [];
       opened.forEach((o) => notes.push(o + ' unlocked'));
       const un = $('unlockNote');
@@ -2780,18 +3388,33 @@ window.Ads = (function () {
       }
       if (close) notes.unshift(close);
       un.classList.toggle('close', !!close);
-      un.textContent = notes.join(' · ');
+      un.textContent = notes.join('\n');
       un.hidden = !notes.length;
       scoreEl.hidden = true; $('sub').hidden = true; $('bestTag').hidden = true; $('offer').hidden = true;
       overEl.hidden = false;
       celebrateResult();
       overAt = performance.now();
       if (tutorialRun && tutorialRun.practice) {
-        $('overMode').hidden = false; $('overMode').textContent = 'Tutorial practice · Square';
-        $('newBest').hidden = true; $('unlockNote').hidden = true;
+        $('overMode').hidden = false; setResultHead('Practice');
+        $('newBest').hidden = true; $('unlockNote').hidden = true; $('timeEarned').hidden = true;
         $('againBtn').textContent = 'Practice again';
       }
-      maybeAskReview(isNew);
+      if (labTime) {
+        const r = timeRun.result;
+        $('overMode').hidden = false;
+        setResultHead('Time Attack Lab: ' + r.seconds + 's');
+        $('unlockNote').hidden = true;
+        const lines = [labBonusName(r.bonus) + ', ' + SHAPE_NAMES[r.shape],
+          r.reason === 'time' ? "Ended: time's up" : 'Ended: missed tower',
+          'Played ' + r.elapsed.toFixed(1) + 's. Remaining ' + r.remaining.toFixed(1) + 's.',
+          r.perfects + ' Perfects. Time earned: +' + r.earned + 's.'];
+        lines.push('Time Blocks: ' + r.timeHits + ' collected, ' + r.timeMisses + ' missed.');
+        $('timeLabResult').replaceChildren(...lines.map(text => { const p = document.createElement('p'); p.textContent = text; return p; }));
+      } else if (TIME_ATTACK_LAB && blockRun) {
+        $('unlockNote').hidden = true;
+        $('overMode').hidden = false; setResultHead(MODES[mode] + ' Lab');
+        if (dailyJustDone) { $('celebrateSub').textContent = 'Lab challenge complete'; $('calMainBtn').hidden = true; $('againBtn').hidden = false; }
+      } else maybeAskReview(isNew);
     }
   }
 
@@ -2847,6 +3470,7 @@ window.Ads = (function () {
     gamesPlayed = Math.max(0, gamesPlayed - 1);
     combo = 0;
     if (mode === 'time' && timeLeft <= 0) timeLeft = TIME_CONTINUE;
+    continueTimeRun(stack.length);
     scoreEl.hidden = false;
     state = 'playing';
     boostAfterContinue();
@@ -2869,8 +3493,13 @@ window.Ads = (function () {
       const want = target - (target - old.area) * (d / (n + 1)) * 1.15; // top = target, lower layers less
       if (old.area >= want * 0.98) continue;
       const mp = runShape === 'square' ? widenRect(old, want) : regular(runShape, want, old.cx, old.cz);
+      const { labKind, timeBonus } = old.mesh.userData;
       removeMesh(old.mesh);
       const layer = addLayer(mp, i);
+      layer.perfect = old.perfect;
+      // Rebuilt layers keep their special-block engraving.
+      if (labKind) labBlockAppearance(layer.mesh, labKind, translate(layer.mp, -layer.cx, -layer.cz));
+      else if (timeBonus) timeBlockAppearance(layer.mesh, timeBonus, translate(layer.mp, -layer.cx, -layer.cz));
       stack[i] = layer;
       growIn(layer, old.area, delay, true);
       delay += 0.08;
@@ -2903,6 +3532,7 @@ window.Ads = (function () {
 
   let analyticsRun = null;
   function beginAnalyticsRun() {
+    if (TIME_ATTACK_LAB) { analyticsRun = null; return; }
     analyticsRun = { mode, level_name: runShape, elapsed_seconds: 0, started: window.Analytics.enabled() };
     if (analyticsRun.started) window.Analytics.track('level_start', analyticsRun);
   }
@@ -2938,6 +3568,7 @@ window.Ads = (function () {
 
   async function playAgain() {
     if (busy) return;
+    if (TIME_ATTACK_LAB) { start(); return; }
     if (tutorialRun && tutorialRun.practice) { startTutorial(true); return; }
     await consentAtPause();
     if (trialRun && !isUnlocked(runShape)) {
@@ -3043,6 +3674,7 @@ window.Ads = (function () {
     }
     tut.timers.forEach(clearTimeout);
     tut = null; // normal Perfect window, speed and player control resume on this same tower
+    blockRun = newBlockRun();
     if (moving) moving.mesh.visible = true;
     $('skipBtn').hidden = true;
     if (!tutorialRun.practice) {
@@ -3090,7 +3722,7 @@ window.Ads = (function () {
     // Discard the instructional tower and start an ordinary, score-zero run.
     mode = 'endless'; shape = 'square'; runDate = null; trialRun = false;
     start();
-    showTip("You're playing for real!", 'ENDLESS · SQUARE', 2300);
+    showTip("You're playing for real!", 'ENDLESS, SQUARE', 2300);
   }
 
   function cancelHelpReveal() {
@@ -3142,6 +3774,17 @@ window.Ads = (function () {
   const isApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const Haptics = isApp && capx ? window.capacitorExports.registerPlugin('Haptics') : null;
   const Review = isApp && capx ? window.capacitorExports.registerPlugin('InAppReview') : null;
+  const App = isApp && capx ? window.capacitorExports.registerPlugin('App') : null;
+  async function renderAppVersion() {
+    if (!App) return;
+    try {
+      const info = await App.getInfo();
+      if (!info.version || !info.build) return;
+      $('appVersion').textContent = 'Version ' + info.version + ' (build ' + info.build + ')';
+      $('appVersion').hidden = false;
+    } catch (e) { console.warn('App version unavailable', e); }
+  }
+  renderAppVersion();
   function buzz(p, kind) {
     if (!hapticsOn) return;
     try {
@@ -3180,7 +3823,7 @@ window.Ads = (function () {
   window.addEventListener('focus', () => { windowActive = true; });
   document.addEventListener('visibilitychange', () => { if (document.hidden) backgroundInput(); });
   if (isApp && capx) {
-    window.capacitorExports.registerPlugin('App').addListener('appStateChange', ({ isActive }) => {
+    App.addListener('appStateChange', ({ isActive }) => {
       nativeActive = isActive;
       if (isActive) windowActive = true;
       else backgroundInput();
@@ -3325,6 +3968,7 @@ window.Ads = (function () {
         moving.mesh.position.z = top.cz + (moving.axis === 'z' ? moving.off : 0);
       }
       if (mode === 'time') {
+        if (timeRun) timeRun.elapsed += Math.min(dt, Math.max(0, timeLeft));
         timeLeft -= dt;
         if ((subTick += dt) > 0.1) { subTick = 0; updateSub(); }
         if (timeLeft <= 0) { timeLeft = 0; updateSub(); gameOver('time'); }
@@ -3399,12 +4043,17 @@ window.Ads = (function () {
       get perfects() { return perfects; },
       menu(m, s) { if (m) mode = m; if (s) shape = s; showMenu(); },
       get moving() { return moving; },
+      get viewCamera() { return camera; },
       get baseOutline() { return stack[0].mp; },
       loseMoving() { if (moving) removeMesh(moving.mesh); moving = null; },
       get state() { return state; },
       get score() { return score; },
       get remainingTime() { return timeLeft; },
+      get timeLab() { return timeRun ? { ...timeRun } : null; },
+      get blockLab() { return blockRun ? { ...blockRun, bombFloors: [...blockRun.bombFloors] } : null; },
+      get dailyGoal() { return dcfg?.goal.n; },
       get topArea() { return topLayer().area; },
+      get marks() { return stack.map((l, i) => l.mesh.userData.labKind ? i + ':' + l.mesh.userData.labKind : null).filter(Boolean); },
       get topScale() { return topLayer().mesh.scale.x; },
       get hue() { return hueBase; },
       get towerColor() { return topLayer().mesh.material.color.getHexString(); },
@@ -3450,7 +4099,7 @@ window.Ads = (function () {
     busy = true;
     menuEl.parentElement.inert = true;
     $('corner').inert = true;
-    const teaching = !store.get('ss_tut_done', 0) && !(store.get('ss_games', 0) > 0) && location.hash !== '#shots';
+    const teaching = !TIME_ATTACK_LAB && !store.get('ss_tut_done', 0) && !(store.get('ss_games', 0) > 0) && location.hash !== '#shots';
     if (teaching) startTutorial(false); // Prepare behind the matching native/web launch art.
     // Older versions armed this before a real run ended. Do not reveal early after an update.
     if (store.get('ss_help_reveal', '') === 'pending' && !(store.get('ss_games', 0) > 0)) store.set('ss_help_reveal', 'armed');
@@ -3467,6 +4116,7 @@ window.Ads = (function () {
     if (!teaching) { $('helpBtn').hidden = false; revealHelp(); consentAtPause(); }
   };
   firstRun();
+  try { warmEffects(); } catch (e) { console.warn('Effects warm-up skipped', e); }
   requestAnimationFrame(frame);
 
 

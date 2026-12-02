@@ -1,6 +1,20 @@
 node_modules/
 www/
 .DS_Store
+# Release/recovery packets can contain private logs and signed packages.
+artifacts/
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
+!.env.example
+watchOS/.build/
+watchOS/**/xcuserdata/
 
 # Private notes live in the claude.ai Project, not here
 HANDOFF.md

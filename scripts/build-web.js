@@ -7,6 +7,9 @@ const root = path.join(__dirname, '..');
 const realAds = process.env.ADS_TEST === 'false';
 const analyticsTest = process.env.ANALYTICS_TEST === 'true';
 const umpTest = process.env.UMP_TEST === 'true';
+const timeAttackLab = process.env.TIME_ATTACK_LAB === 'true';
+if (timeAttackLab && realAds) throw new Error('TIME_ATTACK_LAB requires test ads');
+if (timeAttackLab && (analyticsTest || umpTest)) throw new Error('TIME_ATTACK_LAB keeps Analytics and private consent controls disabled');
 if (analyticsTest && realAds) throw new Error('ANALYTICS_TEST requires test ads');
 if (umpTest && (!analyticsTest || realAds)) throw new Error('UMP_TEST requires ANALYTICS_TEST=true and test ads');
 const analyticsEnabled = realAds || analyticsTest;
@@ -30,6 +33,9 @@ const www = path.join(root, 'www');
 fs.mkdirSync(www, { recursive: true });
 
 let game = fs.readFileSync(path.join(root, 'src/game.html'), 'utf8');
+if (!game.includes('const TIME_ATTACK_LAB = false;')) throw new Error('Time Attack lab build switch missing');
+if (timeAttackLab) game = game.replace('const TIME_ATTACK_LAB = false;', 'const TIME_ATTACK_LAB = true;');
+console.log(`Time Attack lab: ${timeAttackLab ? 'enabled' : 'disabled'}`);
 if (!game.includes('const ANALYTICS_ALLOWED = false;')) throw new Error('Analytics build switch missing');
 if (analyticsEnabled) game = game.replace('const ANALYTICS_ALLOWED = false;', 'const ANALYTICS_ALLOWED = true;');
 if (!umpTest) {

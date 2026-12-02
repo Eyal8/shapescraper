@@ -14,7 +14,8 @@ async function boot({ platform = 'ios', status = 'notRequired', result = { statu
   const record = (method, options) => calls.push({ method, options });
   const regional = {
     async getRequirements() { record('requirements'); if (fail) throw Error('service unavailable'); return pending || { status }; },
-    async requestRequiredAgeRange() { record('sharing'); return result; }
+    async requestRequiredAgeRange() { record('sharing'); return result; },
+    async checkAnalyticsUpdate() { record('updateCheck'); return { allowed: true }; }
   };
   const plugins = {
     RegionalAge: missing ? undefined : regional,
@@ -28,6 +29,8 @@ async function boot({ platform = 'ios', status = 'notRequired', result = { statu
     AdMob: {
       async requestConsentInfo(options) { record('ump', options); return { status: consentState.status, canRequestAds, isConsentFormAvailable: consentState.form }; },
       async showConsentForm() {
+        // Native load-and-present-if-required: nothing happens outside REQUIRED.
+        if (consentState.status !== 'REQUIRED') return { status: consentState.status, canRequestAds, isConsentFormAvailable: consentState.form };
         assert.equal(window[analyticsName].enabled(), false, 'collection is off while UMP obtains the new purpose');
         record('consentForm');
         consentState.status = 'OBTAINED'; consentState.modes = formModes; consentState.form = false;
@@ -121,12 +124,13 @@ test('older iOS is explicitly unsupported, with no custom age prompt or assumed 
   assert.equal(count(s,'sharing'),0);
   assert.deepEqual(JSON.parse(JSON.stringify(s.age.adOptions())),{});
 });
-test('Android and web never invoke Apple or optional Google age-sharing APIs',async()=>{
+test('Android uses its native applicability check; web never invokes native age APIs',async()=>{
   for(const platform of ['android','web']) {
     const s=await boot({platform});
-    assert.equal(count(s,'requirements'),0);
+    assert.equal(count(s,'requirements'),platform==='android'?1:0);
     assert.equal(count(s,'sharing'),0);
-    assert.equal(s.age.status(),platform==='android'?'androidPending':'web');
+    assert.equal(count(s,'updateCheck'),0, 'Apple update check is iOS-only');
+    assert.equal(s.age.status(),platform==='android'?'notRequired':'web');
   }
 });
 
