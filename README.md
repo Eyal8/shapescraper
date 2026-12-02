@@ -147,8 +147,17 @@ the small cylinder from mint through emerald to deep teal, preserving the select
 On macOS, re-export with `sips -c 866 1774 design/feature-graphic-green-source.png --out /private/tmp/shapescraper-feature-cropped.png`
 then `sips -z 500 1024 /private/tmp/shapescraper-feature-cropped.png --out store/android/feature-graphic.png`.
 The center 888×500 crop was checked at 832×468 to match the owner's 16:9 web search card;
-all three text lines remain inside the crop. This is a local preview check; the store listing was not updated.
+all three text lines remain inside the crop. This is a local preview check.
 The art renderer intentionally leaves this approved feature graphic untouched.
+On December 2, 2026, the owner authorized upload and publication. The new graphic was uploaded
+to the default en-US listing for `com.beno74.shapescraper`, labeled as AI-generated/edited,
+and sent for review as the only pending change ("Change Feature graphic"). At the submission
+checkpoint, Google's quick checks completed and the change entered **In review**; managed
+publishing stayed on. There were no other pending changes. Final publication still requires
+Google's approval before **Publish changes** becomes available; owner publication approval is
+already recorded in the chat. Source checkpoint: `2fd4a0b` on
+`codex/feature-graphic-green-20261202` (local only, not pushed). Asset SHA-256:
+`765b2745c4f3c11d1e54d3e975dcf207a611eef0bb81a0b69925e22a74c95ba0`.
 
 ## Ads
 Shapescraper's real AdMob IDs are in place (`src/game.html` → `CONFIG`, the Android manifest and the iOS Info.plist).
