@@ -142,22 +142,25 @@ The launch kit doc lists the secrets each one needs. Release workflows accept an
 The Google Play feature graphic is `store/android/feature-graphic.png` (1024×500, RGB PNG, no alpha).
 On December 2, 2026, the owner selected the peach/coral design with the main square tower,
 small green cylinder and gold star. The approved full-resolution source is
-`design/feature-graphic-green-source.png` (built-in image generation; final edit: recolor only
-the small cylinder from mint through emerald to deep teal, preserving the selected layout and text).
+`design/feature-graphic-green-source.png` (built-in image generation; green cylinder from mint
+through emerald to deep teal). The second owner-approved edit translates all three towers left
+without reducing their sizes, preserving the text position and colors.
 On macOS, re-export with `sips -c 866 1774 design/feature-graphic-green-source.png --out /private/tmp/shapescraper-feature-cropped.png`
 then `sips -z 500 1024 /private/tmp/shapescraper-feature-cropped.png --out store/android/feature-graphic.png`.
 The center 888×500 crop was checked at 832×468 to match the owner's 16:9 web search card;
-all three text lines remain inside the crop. This is a local preview check.
+all three text lines and the full gold star remain inside the crop. In the revised export,
+the star has 69px of clearance from the right crop edge (about 65px in the 832px-wide preview).
+This is a local preview check; `artifacts/feature-graphic-2026-12-02/web-preview-16x9-v2.png`
+shows the revised crop.
 The art renderer intentionally leaves this approved feature graphic untouched.
 On December 2, 2026, the owner authorized upload and publication. The new graphic was uploaded
 to the default en-US listing for `com.beno74.shapescraper`, labeled as AI-generated/edited,
-and sent for review as the only pending change ("Change Feature graphic"). At the submission
-checkpoint, Google's quick checks completed and the change entered **In review**; managed
-publishing stayed on. There were no other pending changes. Final publication still requires
-Google's approval before **Publish changes** becomes available; owner publication approval is
-already recorded in the chat. Source checkpoint: `2fd4a0b` on
-`codex/feature-graphic-green-20261202` (local only, not pushed). Asset SHA-256:
-`765b2745c4f3c11d1e54d3e975dcf207a611eef0bb81a0b69925e22a74c95ba0`.
+and sent for review as the only pending change ("Change Feature graphic"). The owner subsequently
+confirmed the first green-cylinder graphic was live. The owner then authorized the revised
+tower positions, upload and publication in the same chat. Revised export SHA-256:
+`a585d4eef0bc8b16119680bd98a6bee29eccb1e3a7378107fc6f0e0805d2cb16`.
+The revised export is prepared locally; its new Play submission/publication status is pending.
+The source branch is `codex/feature-graphic-green-20261202` (local only, not pushed).
 
 ## Ads
 Shapescraper's real AdMob IDs are in place (`src/game.html` → `CONFIG`, the Android manifest and the iOS Info.plist).
