@@ -168,7 +168,8 @@ was visually verified after publication: the revised tower positions are visible
 star and all text have clearance from the crop edges. Managed publishing remains on;
 no binary, other listing assets, countries, or declarations were changed (apart from the
 new image's AI asset label). Source checkpoint: `ab034b5`.
-The source branch is `codex/feature-graphic-green-20261202` (local only, not pushed).
+The source and publication record are on [`codex/feature-graphic-green-20261202`](https://github.com/Eyal8/shapescraper/tree/codex/feature-graphic-green-20261202),
+with the published asset in checkpoint `ab034b5` and live verification in `8acef98`.
 
 ## Ads
 Shapescraper's real AdMob IDs are in place (`src/game.html` → `CONFIG`, the Android manifest and the iOS Info.plist).
